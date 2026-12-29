@@ -197,7 +197,7 @@ export const RegionalOfficeFacilitiesTab: React.FC<FacilitiesTabProps> = ({
           { label: 'Building Area', value: `${f.areaSqFt.toLocaleString()} sq ft`, tone: 'text-slate-100' },
           { label: 'Seat Capacity', value: String(f.capacitySeats), tone: 'text-blue-300' },
           { label: 'Workstations', value: String(f.workstations), tone: 'text-cyan-300' },
-          { label: 'Meeting Rooms', value: String(f.meetingRooms), tone: 'text-purple-300' },
+          { label: 'Meeting Rooms', value: String(f.meetingRooms), tone: 'text-[#e39a4b]' },
           { label: 'Assets & IT', value: String(f.equipment.reduce((s, x) => s + x.quantity, 0)), tone: 'text-emerald-300' },
         ].map((kpi) => (
           <div key={kpi.label} className="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
@@ -336,7 +336,7 @@ export const RegionalOfficeFacilitiesTab: React.FC<FacilitiesTabProps> = ({
         {/* Documents & Photographs */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <FileText className="w-3.5 h-3.5 text-purple-400" />
+            <FileText className="w-3.5 h-3.5 text-[#e39a4b]" />
             Lease, Ownership & Compliance Documents
           </h4>
           <form onSubmit={addDocument} className="grid grid-cols-12 gap-2">
@@ -514,7 +514,7 @@ interface OperationsTabProps {
 const PROJ_STYLE: Record<ZoneProjectRecord['status'], string> = {
   Survey: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
   Installation: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  Commissioning: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+  Commissioning: 'bg-[#c97834]/15 text-[#e39a4b] border-[#c97834]/30',
   Operational: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
   Maintenance: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
 };
@@ -577,7 +577,7 @@ export const RegionalOfficeOperationsTab: React.FC<OperationsTabProps> = ({
           { label: 'Assigned Projects', value: officeProjects.length, icon: <Briefcase className="w-3.5 h-3.5 text-blue-400" /> },
           { label: 'Managed Districts', value: managedDistricts.length, icon: <Building2 className="w-3.5 h-3.5 text-cyan-400" /> },
           { label: 'Assigned Schools', value: assignedSchools.length, icon: <SchoolIcon className="w-3.5 h-3.5 text-emerald-400" /> },
-          { label: 'Workforce', value: workforce.length, icon: <Users className="w-3.5 h-3.5 text-purple-400" /> },
+          { label: 'Workforce', value: workforce.length, icon: <Users className="w-3.5 h-3.5 text-[#e39a4b]" /> },
           { label: 'Maint. Requests', value: metrics?.maintenanceRequests || 0, icon: <Wrench className="w-3.5 h-3.5 text-amber-400" /> },
           { label: 'Pending Approvals', value: office.finance.pendingApprovals, icon: <AlertTriangle className="w-3.5 h-3.5 text-rose-400" /> },
         ].map((k) => (

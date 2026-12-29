@@ -405,13 +405,13 @@ export const FieldSurveyWorkspaceView: React.FC<Props> = ({
               </div>
               <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center">
                 <svg viewBox="0 0 180 180" className="w-40 h-40">
-                  <circle cx="90" cy="90" r="72" fill="#0f172a" stroke="#334155" strokeWidth="2" />
-                  <text x="90" y="30" textAnchor="middle" fill="#94a3b8" fontSize="11">N</text>
-                  <text x="90" y="158" textAnchor="middle" fill="#10b981" fontSize="12" fontWeight="bold">S (Optimal)</text>
-                  <text x="26" y="94" textAnchor="middle" fill="#94a3b8" fontSize="11">W</text>
-                  <text x="154" y="94" textAnchor="middle" fill="#94a3b8" fontSize="11">E</text>
-                  <rect x="62" y="72" width="56" height="36" rx="4" fill="#10b981" fillOpacity="0.25" stroke="#10b981" strokeWidth="2" />
-                  <line x1="90" y1="90" x2="90" y2="142" stroke="#f59e0b" strokeWidth="2.5" markerEnd="url(#arr)" />
+                  <circle cx="90" cy="90" r="72" fill="#0f0c0a" stroke="#3a3027" strokeWidth="2" />
+                  <text x="90" y="30" textAnchor="middle" fill="#b5a89c" fontSize="11">N</text>
+                  <text x="90" y="158" textAnchor="middle" fill="#8ec5e8" fontSize="12" fontWeight="bold">S (Optimal)</text>
+                  <text x="26" y="94" textAnchor="middle" fill="#b5a89c" fontSize="11">W</text>
+                  <text x="154" y="94" textAnchor="middle" fill="#b5a89c" fontSize="11">E</text>
+                  <rect x="62" y="72" width="56" height="36" rx="4" fill="#8ec5e8" fillOpacity="0.25" stroke="#8ec5e8" strokeWidth="2" />
+                  <line x1="90" y1="90" x2="90" y2="142" stroke="#f6d48f" strokeWidth="2.5" markerEnd="url(#arr)" />
                 </svg>
                 <div className="text-[11px] text-slate-300 mt-1 font-mono">Tilt: {survey.rooftop.tiltDeg}° • Shading: {survey.rooftop.shadingLevel}</div>
               </div>

@@ -65,27 +65,110 @@ const ROLES: MisRolePerspective[] = [
   'School Administrator',
 ];
 
-const QUICK_TABS: { id: ExecMisSectionView; label: string }[] = [
-  { id: 'exec-state', label: 'State Overview' },
-  { id: 'exec-zone', label: 'Zones' },
-  { id: 'exec-district', label: 'Districts' },
-  { id: 'exec-school', label: 'Schools & Plants' },
-  { id: 'perf-lifecycle', label: 'Lifecycle' },
-  { id: 'perf-gantt', label: 'Gantt Chart' },
-  { id: 'perf-scurve', label: 'S-Curve & Delays' },
-  { id: 'solar-live', label: 'Solar & IoT' },
-  { id: 'fin-manpower', label: 'Manpower' },
-  { id: 'fin-expenses', label: 'Expenses' },
-  { id: 'fin-billing', label: 'Billing' },
-  { id: 'gis-projects', label: 'GIS Map' },
-  { id: 'rep-daily', label: 'Reports (17)' },
-  { id: 'rep-builder', label: 'Report Builder' },
-  { id: 'alert-center', label: 'Alerts' },
-  { id: 'fc-dashboard', label: 'Completion Forecast' },
-  { id: 'adv-solar-energy', label: 'Energy Analytics' },
-  { id: 'adv-iot-analytics', label: 'IoT Analytics' },
-  { id: 'adv-maint-analytics', label: 'Maint Analytics' },
-  { id: 'adv-commercial', label: 'Commercial MIS' },
+interface MisDomainGroup {
+  id: string;
+  label: string;
+  defaultView: ExecMisSectionView;
+  match: (v: ExecMisSectionView) => boolean;
+  subViews: { id: ExecMisSectionView; label: string; financeOnly?: boolean }[];
+}
+
+const MIS_DOMAINS: MisDomainGroup[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    defaultView: 'exec-state',
+    match: (v) => v.startsWith('exec-'),
+    subViews: [
+      { id: 'exec-state', label: 'State Overview' },
+      { id: 'exec-central', label: 'Central Summary' },
+      { id: 'exec-zone', label: 'Zones' },
+      { id: 'exec-district', label: 'Districts' },
+      { id: 'exec-school', label: 'Schools & Plants' },
+    ],
+  },
+  {
+    id: 'progress',
+    label: 'Progress & Schedule',
+    defaultView: 'perf-lifecycle',
+    match: (v) => v.startsWith('perf-'),
+    subViews: [
+      { id: 'perf-lifecycle', label: 'Lifecycle' },
+      { id: 'perf-gantt', label: 'Gantt Chart' },
+      { id: 'perf-scurve', label: 'S-Curve & Delays' },
+      { id: 'perf-milestones', label: 'Milestones' },
+      { id: 'perf-survey', label: 'Survey' },
+      { id: 'perf-installation', label: 'Installation' },
+      { id: 'perf-commissioning', label: 'Commissioning' },
+      { id: 'perf-handover', label: 'Handover' },
+    ],
+  },
+  {
+    id: 'operations',
+    label: 'Solar & IoT Ops',
+    defaultView: 'solar-live',
+    match: (v) => v.startsWith('solar-'),
+    subViews: [
+      { id: 'solar-live', label: 'Live Generation' },
+      { id: 'solar-devices', label: 'Device Health' },
+      { id: 'solar-tickets', label: 'Tickets' },
+      { id: 'solar-maintenance', label: 'Maintenance' },
+    ],
+  },
+  {
+    id: 'forecast',
+    label: 'Completion Forecast',
+    defaultView: 'fc-dashboard',
+    match: (v) => v.startsWith('fc-'),
+    subViews: [
+      { id: 'fc-dashboard', label: 'Forecast Dashboard' },
+      { id: 'fc-all', label: 'All Forecasts' },
+      { id: 'fc-create', label: 'Create Forecast' },
+      { id: 'fc-geo-state', label: 'Geo Forecasting' },
+      { id: 'fc-cmp-forecast', label: 'Baseline vs Forecast' },
+      { id: 'fc-cmp-gantt', label: 'Deviation Gantt' },
+      { id: 'fc-risk-overview', label: 'Delay & Risk Analysis' },
+      { id: 'fc-rep-forecast', label: 'Forecast Reports' },
+      { id: 'fc-rep-accuracy', label: 'Accuracy History' },
+    ],
+  },
+  {
+    id: 'analytics',
+    label: 'Advanced Analytics',
+    defaultView: 'adv-solar-energy',
+    match: (v) => v.startsWith('adv-'),
+    subViews: [
+      { id: 'adv-solar-energy', label: 'Energy Analytics' },
+      { id: 'adv-iot-analytics', label: 'IoT Analytics' },
+      { id: 'adv-maint-analytics', label: 'Maint Analytics' },
+      { id: 'adv-commercial', label: 'Commercial MIS' },
+    ],
+  },
+  {
+    id: 'gis-finance',
+    label: 'Finance & GIS',
+    defaultView: 'gis-projects',
+    match: (v) => v.startsWith('gis-') || v.startsWith('fin-'),
+    subViews: [
+      { id: 'gis-projects', label: 'GIS Map' },
+      { id: 'fin-manpower', label: 'Manpower' },
+      { id: 'fin-expenses', label: 'Expenses', financeOnly: true },
+      { id: 'fin-billing', label: 'Billing', financeOnly: true },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'Reports & Alerts',
+    defaultView: 'rep-daily',
+    match: (v) => v.startsWith('rep-') || v.startsWith('alert-'),
+    subViews: [
+      { id: 'rep-daily', label: 'Reports (17)' },
+      { id: 'rep-builder', label: 'Report Builder' },
+      { id: 'rep-templates', label: 'Templates' },
+      { id: 'rep-history', label: 'Export History' },
+      { id: 'alert-center', label: 'Alerts' },
+    ],
+  },
 ];
 
 export const ExecutiveMisSuite: React.FC<{ initialView?: ExecMisSectionView; actorName?: string }> = ({
@@ -375,138 +458,149 @@ export const ExecutiveMisSuite: React.FC<{ initialView?: ExecMisSectionView; act
         />
       )}
 
-      {/* Header */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-lg font-extrabold text-white">State-Level Executive Dashboard &amp; Centralized MIS</h2>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/30">Demonstration Data</span>
+      {/* Unified Executive Workspace Header & Navigation */}
+      <div className="lg-glass rounded-[26px] divide-y divide-[#a39589]/25 overflow-hidden">
+        {/* Title Row */}
+        <div className="px-4 py-3.5 sm:px-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <BarChart3 className="w-5 h-5 text-[#f6d48f] shrink-0" />
+              <h2 className="lg-display text-base sm:text-lg font-medium tracking-tight text-white">
+                State-Level Executive Dashboard &amp; Centralized MIS
+              </h2>
+            </div>
+            <p className="text-xs text-[#dfd7ce] mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[#d6e9f7] font-medium">Demonstration Data</span>
+              <span aria-hidden="true">·</span>
+              <span>4 zones · 26 districts · 9,500 schools</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[#8ec5e8]">Updated {state.lastUpdated}</span>
+            </p>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Consolidated executive rollups across 4 zones, 26 districts &amp; 9,500 schools • Last updated: <span className="font-mono text-emerald-300">{state.lastUpdated}</span>
-          </p>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              aria-label="Executive MIS Role Perspective"
+              value={state.role}
+              onChange={(e) => {
+                const nextRole = e.target.value as MisRolePerspective;
+                setState((prev) => ({ ...prev, role: nextRole }));
+                setFilters((f) => ({ ...f, districtId: 'ALL' }));
+                if (!canViewFinancials(nextRole) && (view === 'fin-expenses' || view === 'fin-billing')) {
+                  setView('exec-state');
+                }
+              }}
+              className="h-9 px-3 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-xs font-semibold text-white hover:border-[#f6d48f]/60 transition-colors"
+            >
+              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+            <button
+              onClick={() => setControlRoomOpen(true)}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl lg-primary-btn text-xs font-semibold whitespace-nowrap shrink-0"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>Control Room</span>
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Executive MIS Role Perspective"
-            value={state.role}
-            onChange={(e) => {
-              const nextRole = e.target.value as MisRolePerspective;
-              setState((prev) => ({ ...prev, role: nextRole }));
-              setFilters((f) => ({ ...f, districtId: 'ALL' }));
-              if (!canViewFinancials(nextRole) && (view === 'fin-expenses' || view === 'fin-billing')) {
-                setView('exec-state');
-              }
-            }}
-            className="px-3 py-1.5 rounded-lg bg-slate-950 border border-emerald-500/40 text-xs font-semibold text-emerald-200"
-          >
-            {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+
+        {/* Primary Domain Switcher */}
+        <div className="px-4 py-2 sm:px-5 bg-[#0a0908]/45 flex items-center gap-1.5 overflow-x-auto">
+          {MIS_DOMAINS.map((domain) => {
+            const active = domain.match(view);
+            return (
+              <button
+                key={domain.id}
+                onClick={() => setView(domain.defaultView)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'lg-primary-btn'
+                    : 'text-[#dfd7ce] hover:text-white hover:bg-white/12'
+                }`}
+              >
+                {domain.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Contextual Sub-View Strip */}
+        {(() => {
+          const activeDomain = MIS_DOMAINS.find((d) => d.match(view)) || MIS_DOMAINS[0];
+          const subItems = activeDomain.subViews.filter(
+            (s) => !s.financeOnly || canViewFinancials(state.role)
+          );
+          return (
+            <div className="px-4 py-2 sm:px-5 flex flex-wrap items-center gap-1.5 bg-[#0a0908]/25">
+              {subItems.map((sub) => {
+                const isActive = view === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    onClick={() => setView(sub.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#5a89ad]/30 text-white font-semibold border border-[#8ec5e8]/50'
+                        : 'text-[#dfd7ce] hover:text-white hover:bg-white/10 border border-transparent'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
+
+        {/* Integrated Global Filters Bar */}
+        <div className="px-4 py-2.5 sm:px-5 flex flex-wrap items-center gap-2 text-xs bg-[#0a0908]/35">
+          <select aria-label="Financial Year Filter" value={filters.financialYear} onChange={(e) => setFilters((f) => ({ ...f, financialYear: e.target.value as MisGlobalFilters['financialYear'] }))} className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+            <option>FY 2026-27</option><option>FY 2025-26</option><option>All FY</option>
           </select>
+          <select aria-label="Date Range Filter" value={filters.dateRange} onChange={(e) => setFilters((f) => ({ ...f, dateRange: e.target.value as MisGlobalFilters['dateRange'] }))} className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+            <option>Last 7 Days</option><option>Last 30 Days</option><option>Quarter to Date</option><option>Year to Date</option>
+          </select>
+          <select aria-label="Zone Filter" disabled={!!scopedZoneId} value={effectiveFilters.zoneId} onChange={(e) => setFilters((f) => ({ ...f, zoneId: e.target.value, districtId: 'ALL' }))} className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#a39589]/35 text-white disabled:opacity-60">
+            <option value="ALL">All 4 Zones</option>
+            {ZONE_ROLLUPS.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+          </select>
+          <select aria-label="District Filter" value={filters.districtId} onChange={(e) => setFilters((f) => ({ ...f, districtId: e.target.value }))} className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+            <option value="ALL">All Districts</option>
+            {DISTRICT_ROLLUPS.filter((d) => effectiveFilters.zoneId === 'ALL' || d.zoneId === effectiveFilters.zoneId).map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
+          <select aria-label="Project Status Filter" value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+            <option value="ALL">All Project Statuses</option>
+            {ALL_SITE_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+          </select>
+          {view.startsWith('fc-') && (
+            <select
+              aria-label="Forecast Project Filter"
+              value={forecastProjectFilter}
+              onChange={(e) => setForecastProjectFilter(e.target.value)}
+              className="h-8 px-2.5 rounded-lg bg-[#0a0908]/75 border border-[#d6e9f7]/45 text-[#d6e9f7]"
+            >
+              <option value="ALL">All Projects</option>
+              {FORECAST_PROJECTS_CATALOG.map((p) => (
+                <option key={p.code} value={p.code}>{p.name}</option>
+              ))}
+            </select>
+          )}
           <button
-            onClick={() => setControlRoomOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+            onClick={() => {
+              setFilters({ financialYear: 'FY 2026-27', dateRange: 'Last 30 Days', zoneId: 'ALL', districtId: 'ALL', schoolCode: 'ALL', status: 'ALL' });
+              setForecastProjectFilter('ALL');
+            }}
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg lg-tile hover:border-[#f6d48f]/45 text-[#dfd7ce] hover:text-white font-medium ml-auto transition-colors whitespace-nowrap"
           >
-            <Maximize2 className="w-3.5 h-3.5" /> Control Room
+            <RotateCcw className="w-3 h-3" /> Reset Filters
           </button>
         </div>
       </div>
 
       {toast && (
-        <div className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 border ${toast.kind === 'ok' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200' : 'bg-rose-500/15 border-rose-500/40 text-rose-200'}`}>
+        <div className={`px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2 border lg-glass ${toast.kind === 'ok' ? 'border-[#8ec5e8]/45 text-[#8ec5e8]' : 'border-[#e86a38]/50 text-[#f6c4ae]'}`}>
           <CheckCircle2 className="w-4 h-4 shrink-0" /> {toast.msg}
-        </div>
-      )}
-
-      {/* Global Filters Bar */}
-      <div className="flex flex-wrap items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-3 text-xs">
-        <select aria-label="Financial Year Filter" value={filters.financialYear} onChange={(e) => setFilters((f) => ({ ...f, financialYear: e.target.value as MisGlobalFilters['financialYear'] }))} className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
-          <option>FY 2026-27</option><option>FY 2025-26</option><option>All FY</option>
-        </select>
-        <select aria-label="Date Range Filter" value={filters.dateRange} onChange={(e) => setFilters((f) => ({ ...f, dateRange: e.target.value as MisGlobalFilters['dateRange'] }))} className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
-          <option>Last 7 Days</option><option>Last 30 Days</option><option>Quarter to Date</option><option>Year to Date</option>
-        </select>
-        <select aria-label="Zone Filter" disabled={!!scopedZoneId} value={effectiveFilters.zoneId} onChange={(e) => setFilters((f) => ({ ...f, zoneId: e.target.value, districtId: 'ALL' }))} className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 disabled:opacity-60">
-          <option value="ALL">All 4 Zones</option>
-          {ZONE_ROLLUPS.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
-        </select>
-        <select aria-label="District Filter" value={filters.districtId} onChange={(e) => setFilters((f) => ({ ...f, districtId: e.target.value }))} className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
-          <option value="ALL">All Districts</option>
-          {DISTRICT_ROLLUPS.filter((d) => effectiveFilters.zoneId === 'ALL' || d.zoneId === effectiveFilters.zoneId).map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
-          ))}
-        </select>
-        <select aria-label="Project Status Filter" value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">
-          <option value="ALL">All Project Statuses</option>
-          {ALL_SITE_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
-        </select>
-        {view.startsWith('fc-') && (
-          <select
-            aria-label="Forecast Project Filter"
-            value={forecastProjectFilter}
-            onChange={(e) => setForecastProjectFilter(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-emerald-500/40 text-emerald-200"
-          >
-            <option value="ALL">All Projects</option>
-            {FORECAST_PROJECTS_CATALOG.map((p) => (
-              <option key={p.code} value={p.code}>{p.name}</option>
-            ))}
-          </select>
-        )}
-        <button
-          onClick={() => {
-            setFilters({ financialYear: 'FY 2026-27', dateRange: 'Last 30 Days', zoneId: 'ALL', districtId: 'ALL', schoolCode: 'ALL', status: 'ALL' });
-            setForecastProjectFilter('ALL');
-          }}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold ml-auto"
-        >
-          <RotateCcw className="w-3 h-3" /> Reset
-        </button>
-      </div>
-
-      {/* Quick Sub-Tab Bar */}
-      <div className="flex flex-wrap gap-1.5 bg-slate-900 border border-slate-800 rounded-xl p-2">
-        {QUICK_TABS.filter((t) => canViewFinancials(state.role) || (t.id !== 'fin-expenses' && t.id !== 'fin-billing')).map((t) => {
-          const isActive = t.id === 'fc-dashboard' ? view.startsWith('fc-') : view === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setView(t.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                isActive ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {view.startsWith('fc-') && (
-        <div className="flex flex-wrap gap-1.5 bg-slate-900/70 border border-emerald-500/25 rounded-xl px-3 py-2">
-          {([
-            { id: 'fc-dashboard', label: 'Forecast Dashboard' },
-            { id: 'fc-all', label: 'All Forecasts' },
-            { id: 'fc-create', label: 'Create Forecast' },
-            { id: 'fc-geo-state', label: 'Geo Forecasting' },
-            { id: 'fc-cmp-forecast', label: 'Baseline vs Forecast' },
-            { id: 'fc-cmp-gantt', label: 'Deviation Gantt' },
-            { id: 'fc-risk-overview', label: 'Delay & Risk Analysis' },
-            { id: 'fc-rep-forecast', label: 'Forecast Reports' },
-            { id: 'fc-rep-accuracy', label: 'Accuracy History' },
-          ] as { id: ExecMisSectionView; label: string }[]).map((sub) => (
-            <button
-              key={sub.id}
-              onClick={() => setView(sub.id)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                view === sub.id
-                  ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              {sub.label}
-            </button>
-          ))}
         </div>
       )}
 

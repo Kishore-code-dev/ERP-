@@ -26,7 +26,7 @@ import {
 import { Portal, PortalModule, ApprovalItem, UserRole, AuditLog } from './types/portal';
 import { INITIAL_PORTALS } from './data/initialPortals';
 import { INITIAL_ROLES, INITIAL_APPROVALS, INITIAL_AUDIT_LOGS } from './data/initialData';
-import { Layers, Shield, Sparkles, Building2 } from 'lucide-react';
+import { Layers, Shield, Building2 } from 'lucide-react';
 
 export default function App() {
   const [portals, setPortals] = useState<Portal[]>(() => {
@@ -181,9 +181,21 @@ export default function App() {
   }
 
   const accessiblePortals = portals.filter((p) => canUserAccessPortal(authUser, p.id));
+  const canManagePortals = authUser.allowedPortals.includes('*');
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#090807] text-[#fdfbf7] flex flex-col font-sans selection:bg-[#f6d48f]/30 selection:text-white">
+      {/* Fixed Full-Bleed Architectural Golden Sunset Bokeh Backdrop (VisionOS Ambient Depth Layer) */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-[#0d0b0a] [transform:translateZ(0)] will-change-transform">
+        <img
+          src="/assets/aistudio/image_2754e040.png"
+          alt=""
+          decoding="async"
+          className="w-full h-full object-cover object-center select-none blur-[14px] scale-[1.06] brightness-[0.82] contrast-[1.04] saturate-[1.08]"
+        />
+        <div className="absolute inset-0 lg-stage-vignette" />
+      </div>
+
       {/* Centralized Global Header */}
       <Header
         portals={accessiblePortals}
@@ -210,7 +222,7 @@ export default function App() {
       />
 
       {/* Main Workspace Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 w-full px-3 sm:px-5 lg:px-7 xl:px-8 pt-[78px] sm:pt-[88px] pb-6">
         {currentPortal === null ? (
           <PortalHubView
             portals={accessiblePortals}
@@ -222,6 +234,7 @@ export default function App() {
             pendingApprovals={approvals}
             auditLogs={auditLogs}
             onQuickAddModule={(p) => setAddModulePortal(p)}
+            canManagePortals={canManagePortals}
           />
         ) : currentPortal.id === 'super-admin' ? (
           <SuperAdminPortal
@@ -311,32 +324,33 @@ export default function App() {
         )}
       </main>
 
-      {/* Enterprise Global Footer */}
-      <footer className="w-full border-t border-slate-800/80 bg-slate-900/60 text-slate-400 py-6 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white">
-              <Layers className="w-3 h-3" />
+      {/* Enterprise Global Spatial Glass Footer */}
+      <footer className="relative z-10 w-full px-3 sm:px-5 lg:px-7 xl:px-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 text-xs">
+        <div className="w-full lg-bar rounded-[22px] sm:rounded-[24px] px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#ebe5de] text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <div className="w-7 h-7 rounded-full lg-tool flex items-center justify-center text-[#fff1d0] shrink-0">
+              <Layers className="w-3.5 h-3.5" />
             </div>
-            <span className="font-bold text-slate-200">OmniCenter Suite</span>
-            <span className="text-slate-600">|</span>
-            <span>Single Web App Centralized Enterprise Dashboard</span>
+            <span className="font-semibold font-display text-white">OmniCenter Suite</span>
+            <span className="text-white/35 hidden sm:inline">·</span>
+            <span className="text-[#ded6ce] hidden md:inline">Single Web App Centralized Enterprise Dashboard</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-slate-500">
-            <span>Centerline Architecture v3.4</span>
-            <span>•</span>
-            <span className="flex items-center gap-1 text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              All Portals Synchronized
-            </span>
-            <span>•</span>
-            <button
-              onClick={() => setIsRegisterModalOpen(true)}
-              className="text-blue-400 hover:text-blue-300 font-medium"
-            >
-              + Register New Portal
-            </button>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 sm:gap-3 text-[11px] text-[#ded6ce]">
+            <span>Centerline Operations</span>
+            <span aria-hidden="true" className="text-white/35">·</span>
+            <span className="text-[#fff1d0] font-medium">All Portals Synchronized</span>
+            {canManagePortals && (
+              <>
+                <span aria-hidden="true" className="text-white/35">·</span>
+                <button
+                  onClick={() => setIsRegisterModalOpen(true)}
+                  className="text-white hover:text-[#fae6ba] hover:underline font-semibold"
+                >
+                  Register New Portal
+                </button>
+              </>
+            )}
           </div>
         </div>
       </footer>

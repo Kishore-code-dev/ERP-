@@ -283,7 +283,7 @@ export const InstallationExecutionTechView: React.FC<Props> = ({
           <svg viewBox="0 0 150 150" className="w-40 h-40">
             {qrMatrix.map((row, y) =>
               row.map((cell, x) =>
-                cell ? <rect key={`${x}-${y}`} x={x * 10} y={y * 10} width="10" height="10" fill="#0f172a" /> : null
+                cell ? <rect key={`${x}-${y}`} x={x * 10} y={y * 10} width="10" height="10" fill="#0a0908" /> : null
               )
             )}
           </svg>

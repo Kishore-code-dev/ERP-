@@ -210,14 +210,14 @@ export const LogisticsOpsPlanningView: React.FC<Props> = ({
             <h3 className="text-sm font-bold text-white flex items-center gap-2"><Route className="w-4 h-4 text-emerald-400" /> GIS Route Mapping (Simulated Preview)</h3>
             <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">Routing API: Not Configured (Simulated)</span>
           </div>
-          <svg viewBox="0 0 420 180" className="w-full h-44 rounded-xl bg-slate-950 border border-slate-800">
-            <path d="M50,40 Q150,20 220,75 T360,130" fill="none" stroke="#10b981" strokeWidth="3" strokeDasharray="6 4" />
-            <circle cx="50" cy="40" r="8" fill="#10b981" />
-            <text x="42" y="68" fill="#d1fae5" fontSize="11">RW-CHN-01 (Origin)</text>
-            <circle cx="220" cy="75" r="7" fill="#38bdf8" />
-            <text x="234" y="68" fill="#e0f2fe" fontSize="11">Stop 1: GHSS Saidapet</text>
-            <circle cx="360" cy="130" r="7" fill="#f59e0b" />
-            <text x="368" y="156" textAnchor="end" fill="#fef3c7" fontSize="11">Stop 2: GHSS Velachery</text>
+          <svg viewBox="0 0 420 180" className="w-full h-44 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
+            <path d="M50,40 Q150,20 220,75 T360,130" fill="none" stroke="#8ec5e8" strokeWidth="3" strokeDasharray="6 4" />
+            <circle cx="50" cy="40" r="8" fill="#8ec5e8" />
+            <text x="42" y="68" fill="#f5efe6" fontSize="11">RW-CHN-01 (Origin)</text>
+            <circle cx="220" cy="75" r="7" fill="#d6e9f7" />
+            <text x="234" y="68" fill="#d6e9f7" fontSize="11">Stop 1: GHSS Saidapet</text>
+            <circle cx="360" cy="130" r="7" fill="#f6d48f" />
+            <text x="368" y="156" textAnchor="end" fill="#fae6ba" fontSize="11">Stop 2: GHSS Velachery</text>
           </svg>
         </div>
 

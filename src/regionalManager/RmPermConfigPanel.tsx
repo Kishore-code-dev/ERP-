@@ -61,15 +61,15 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-slate-900 border border-violet-500/30 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+    <div className="p-5 rounded-2xl lg-glass border border-[#a39589]/30 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#a39589]/25 pb-3">
         <div className="flex items-center gap-2.5">
-          <Map className="w-5 h-5 text-violet-400" />
+          <Map className="w-5 h-5 text-[#d6e9f7]" />
           <div>
             <h3 className="text-sm font-bold text-white">
               Regional Manager Operational & Financial Permissions (Synced Live)
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#b5a89c]">
               Controlled by ENIL Super Admin. Every change logs permanently to immutable Audit Trail.
             </p>
           </div>
@@ -84,7 +84,7 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
                 `Changed Regional Manager assignment to ${e.target.value}`
               )
             }
-            className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-white"
+            className="px-2.5 py-1 rounded bg-[#0a0908]/70 border border-[#a39589]/35 text-white"
           >
             <option value="permanent">Permanent</option>
             <option value="temporary">Temporary</option>
@@ -99,13 +99,13 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
                 `Updated Regional Manager expiry to ${e.target.value}`
               )
             }
-            className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-white font-mono"
+            className="px-2.5 py-1 rounded bg-[#0a0908]/70 border border-[#a39589]/35 text-white font-mono"
           />
         </div>
       </div>
 
       <div>
-        <div className="text-[10px] uppercase font-bold text-slate-400 mb-2">
+        <div className="text-[10px] uppercase font-bold text-[#b5a89c] mb-2">
           Action-Level Permissions (7 Controls)
         </div>
         <div className="flex flex-wrap gap-2">
@@ -123,8 +123,8 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
                 }
                 className={`px-3 py-1 rounded-lg text-xs font-semibold border capitalize ${
                   on
-                    ? 'bg-violet-600/25 border-violet-500 text-violet-200'
-                    : 'bg-slate-800 border-slate-700 text-slate-400'
+                    ? 'bg-[#d6e9f7]/20 border-[#d6e9f7]/50 text-[#d6e9f7]'
+                    : 'bg-[#0a0908]/50 border-[#a39589]/30 text-[#b5a89c]'
                 }`}
               >
                 {on ? '✓ ' : ''}
@@ -136,7 +136,7 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
       </div>
 
       <div>
-        <div className="text-[10px] uppercase font-bold text-slate-400 mb-2">
+        <div className="text-[10px] uppercase font-bold text-[#b5a89c] mb-2">
           Configurable Additional Permissions (11 Controls)
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
@@ -145,9 +145,9 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
             return (
               <label
                 key={key}
-                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer"
+                className="flex items-center justify-between gap-3 p-2.5 rounded-lg lg-tile cursor-pointer"
               >
-                <span className="text-slate-200">{label}</span>
+                <span className="text-[#f5efe6]">{label}</span>
                 <input
                   type="checkbox"
                   checked={on}
@@ -157,7 +157,7 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
                       `${!on ? 'Granted' : 'Restricted'} "${label}" for Regional Manager`
                     )
                   }
-                  className="w-4 h-4 accent-violet-500 shrink-0"
+                  className="w-4 h-4 accent-[#8ec5e8] shrink-0"
                 />
               </label>
             );
@@ -166,7 +166,7 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
       </div>
 
       <div>
-        <div className="text-[10px] uppercase font-bold text-violet-300 mb-2">
+        <div className="text-[10px] uppercase font-bold text-[#f6d48f] mb-2">
           Financial Permission Management (11 Controls)
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
@@ -175,9 +175,9 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
             return (
               <label
                 key={key}
-                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-violet-950/25 border border-violet-500/20 cursor-pointer"
+                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#0a0908]/45 border border-[#f6d48f]/25 cursor-pointer"
               >
-                <span className="text-slate-200">{label}</span>
+                <span className="text-[#f5efe6]">{label}</span>
                 <input
                   type="checkbox"
                   checked={on}
@@ -187,7 +187,7 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
                       `${!on ? 'Granted' : 'Restricted'} financial "${label}" for Regional Manager`
                     )
                   }
-                  className="w-4 h-4 accent-violet-500 shrink-0"
+                  className="w-4 h-4 accent-[#f6d48f] shrink-0"
                 />
               </label>
             );
@@ -195,13 +195,13 @@ export const RmPermConfigPanel: React.FC<Props> = ({ changedBy, onAuditLog }) =>
         </div>
       </div>
 
-      <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div className="pt-2 border-t border-[#a39589]/25 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#b5a89c]">
         <span className="inline-flex items-center gap-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-violet-400" /> Zones:{' '}
+          <ShieldCheck className="w-3.5 h-3.5 text-[#8ec5e8]" /> Zones:{' '}
           {cfg.assignedZones.join(', ')}
         </span>
         <span className="inline-flex items-center gap-1">
-          <Lock className="w-3 h-3 text-violet-400" /> {cfg.changeHistory.length} change(s) logged
+          <Lock className="w-3 h-3 text-[#d6e9f7]" /> {cfg.changeHistory.length} change(s) logged
         </span>
       </div>
     </div>

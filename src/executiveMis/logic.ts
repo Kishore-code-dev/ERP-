@@ -29,16 +29,16 @@ export const ALL_SITE_STATUSES: SiteLifecycleStatus[] = [
 ];
 
 export const SITE_STATUS_STYLE: Record<SiteLifecycleStatus, { dot: string; badge: string; hex: string }> = {
-  'Survey Pending': { dot: 'bg-slate-400', badge: 'bg-slate-500/20 text-slate-300 border-slate-500/40', hex: '#94a3b8' },
-  'Survey Completed': { dot: 'bg-sky-400', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40', hex: '#38bdf8' },
-  'Installation Pending': { dot: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', hex: '#fbbf24' },
-  'Installation Ongoing': { dot: 'bg-blue-400', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/40', hex: '#60a5fa' },
-  'Installation Completed': { dot: 'bg-indigo-400', badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40', hex: '#818cf8' },
-  'Commissioning Pending': { dot: 'bg-orange-400', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/40', hex: '#fb923c' },
-  Commissioned: { dot: 'bg-teal-400', badge: 'bg-teal-500/20 text-teal-300 border-teal-500/40', hex: '#2dd4bf' },
-  'Handover Pending': { dot: 'bg-purple-400', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40', hex: '#c084fc' },
-  'Handed Over': { dot: 'bg-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', hex: '#34d399' },
-  'Maintenance Required': { dot: 'bg-rose-400', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', hex: '#fb7185' },
+  'Survey Pending': { dot: 'bg-[#8b8178]', badge: 'bg-[#8b8178]/20 text-[#dfd7ce] border-[#8b8178]/40', hex: '#8b8178' },
+  'Survey Completed': { dot: 'bg-[#d6e9f7]', badge: 'bg-[#d6e9f7]/18 text-[#d6e9f7] border-[#d6e9f7]/40', hex: '#d6e9f7' },
+  'Installation Pending': { dot: 'bg-[#f6d48f]', badge: 'bg-[#f6d48f]/18 text-[#f6d48f] border-[#f6d48f]/40', hex: '#f6d48f' },
+  'Installation Ongoing': { dot: 'bg-[#a39589]', badge: 'bg-[#a39589]/22 text-white border-[#a39589]/45', hex: '#a39589' },
+  'Installation Completed': { dot: 'bg-[#ffffff]', badge: 'bg-white/18 text-white border-white/35', hex: '#ffffff' },
+  'Commissioning Pending': { dot: 'bg-[#c97834]', badge: 'bg-[#c97834]/22 text-[#f6c4ae] border-[#c97834]/45', hex: '#c97834' },
+  Commissioned: { dot: 'bg-[#5a89ad]', badge: 'bg-[#5a89ad]/22 text-[#a3c8e3] border-[#5a89ad]/45', hex: '#5a89ad' },
+  'Handover Pending': { dot: 'bg-[#f6d48f]', badge: 'bg-[#f6d48f]/18 text-[#f6d48f] border-[#f6d48f]/40', hex: '#f6d48f' },
+  'Handed Over': { dot: 'bg-[#8ec5e8]', badge: 'bg-[#8ec5e8]/20 text-[#a3c8e3] border-[#8ec5e8]/45', hex: '#8ec5e8' },
+  'Maintenance Required': { dot: 'bg-[#e86a38]', badge: 'bg-[#e86a38]/22 text-[#f6c4ae] border-[#e86a38]/45', hex: '#e86a38' },
 };
 
 export const FINANCIAL_AUTHORIZED_ROLES: MisRolePerspective[] = [

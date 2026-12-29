@@ -4,11 +4,10 @@ import {
   Plus,
   Trash2,
   Building2,
-  Sparkles,
+  Compass,
   Layers,
   ArrowRight,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import { Portal, PortalModule } from '../types/portal';
 import { registerNewPortal } from '../utils/portalManager';
@@ -141,29 +140,29 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="relative w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0908]/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="relative w-full max-w-3xl rounded-[26px] lg-glass shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div className="px-6 py-5 border-b border-[#a39589]/25 flex items-center justify-between bg-[#0a0908]/45">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+            <div className="w-10 h-10 rounded-full lg-tool flex items-center justify-center text-[#d6e9f7]">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                Register New Enterprise Portal
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                  Centerline Integrator
+                <span>Register New Enterprise Portal</span>
+                <span className="text-xs font-mono font-semibold text-[#d6e9f7]">
+                  · Centerline Integrator
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#b5a89c]">
                 Plug in your portal name, code, and module functionalities into the central web app
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-lg text-[#b5a89c] hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -173,30 +172,30 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
           {/* Quick presets helper */}
-          <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-3.5 rounded-2xl lg-tile flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[#dfd7ce]">
+              <Compass className="w-4 h-4 text-[#f6d48f] shrink-0" />
               <span>Need inspiration? Auto-fill with a standard enterprise template:</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={() => loadPreset('supplyChain')}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-colors"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-lg lg-tile hover:bg-[#14110f]/80 text-white transition-colors"
               >
                 Supply Chain
               </button>
               <button
                 type="button"
                 onClick={() => loadPreset('legal')}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-colors"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-lg lg-tile hover:bg-[#14110f]/80 text-white transition-colors"
               >
-                Legal & IP
+                Legal &amp; IP
               </button>
               <button
                 type="button"
                 onClick={() => loadPreset('manufacturing')}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-colors"
+                className="px-2.5 py-1 text-[11px] font-medium rounded-lg lg-tile hover:bg-[#14110f]/80 text-white transition-colors"
               >
                 Plant Ops
               </button>
@@ -204,23 +203,23 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
           </div>
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="p-3 rounded-xl bg-[#e86a38]/20 border border-[#e86a38]/40 text-[#f6c4ae] text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[#e86a38]" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* Section 1: Portal Core Identity */}
           <div className="space-y-4">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-400 border-b border-slate-800 pb-1.5 flex items-center gap-2">
+            <div className="text-xs font-bold tracking-wide text-[#d6e9f7] border-b border-[#a39589]/25 pb-1.5 flex items-center gap-2">
               <Layers className="w-3.5 h-3.5" />
               <span>1. Portal Centerline Identity</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Portal Full Name <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
+                  Portal Full Name <span className="text-[#e86a38]">*</span>
                 </label>
                 <input
                   type="text"
@@ -230,7 +229,6 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                   onChange={(e) => {
                     setName(e.target.value);
                     if (!code && e.target.value) {
-                      // Auto suggest code
                       const letters = e.target.value
                         .split(' ')
                         .map((w) => w[0])
@@ -240,13 +238,13 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                       setCode(`${letters}-0${existingPortals.length + 1}`);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Portal Code <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
+                  Portal Code <span className="text-[#e86a38]">*</span>
                 </label>
                 <input
                   type="text"
@@ -254,12 +252,12 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                   placeholder="e.g. SCM-05"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white font-mono text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white font-mono text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
                   Department / Business Unit
                 </label>
                 <input
@@ -267,12 +265,12 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                   placeholder="e.g. Supply Chain & Logistics"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
                   Executive Lead Role
                 </label>
                 <input
@@ -280,40 +278,40 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                   placeholder="e.g. Chief Supply Chain Officer"
                   value={leadRole}
                   onChange={(e) => setLeadRole(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
-                Portal Purpose & Tagline
+              <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
+                Portal Purpose &amp; Tagline
               </label>
               <input
                 type="text"
                 placeholder="Brief summary of mission and scope for the enterprise dashboard"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
               />
             </div>
           </div>
 
           {/* Section 2: Initial Module & Functionalities */}
           <div className="space-y-4 pt-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-indigo-400 border-b border-slate-800 pb-1.5 flex items-center justify-between">
+            <div className="text-xs font-bold tracking-wide text-[#d6e9f7] border-b border-[#a39589]/25 pb-1.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>2. Initial Module & Functional Capabilities</span>
+                <Layers className="w-3.5 h-3.5" />
+                <span>2. Initial Module &amp; Functional Capabilities</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-normal">
+              <span className="text-[11px] text-[#b5a89c] font-normal">
                 You can add more modules anytime
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
                   Module Name
                 </label>
                 <input
@@ -321,18 +319,18 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                   placeholder="e.g. Fleet Logistics Gateway"
                   value={moduleName}
                   onChange={(e) => setModuleName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
                   Category
                 </label>
                 <select
                   value={moduleCategory}
                   onChange={(e) => setModuleCategory(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs focus:outline-none focus:border-[#f6d48f] transition-colors"
                 >
                   <option value="operations">Operations</option>
                   <option value="analytics">Analytics</option>
@@ -344,7 +342,7 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#dfd7ce] mb-1">
                 Module Functional Description
               </label>
               <textarea
@@ -352,15 +350,15 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                 placeholder="What does this module achieve in your business operations?"
                 value={moduleDesc}
                 onChange={(e) => setModuleDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors resize-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors resize-none"
               />
             </div>
 
             {/* Functionalities list */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
-                <span>Functional Features & Capabilities</span>
-                <span className="text-[10px] text-slate-400">
+              <label className="block text-xs font-semibold text-[#dfd7ce] mb-1 flex items-center justify-between">
+                <span>Functional Features &amp; Capabilities</span>
+                <span className="text-[11px] text-[#b5a89c]">
                   {featureInputs.length} capabilities defined
                 </span>
               </label>
@@ -369,16 +367,13 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                 {featureInputs.map((feat, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs text-slate-200"
+                    className="flex items-center justify-between px-3 py-1.5 rounded-xl lg-tile text-xs text-white/90"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                      {feat}
-                    </span>
+                    <span>{feat}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveFeature(idx)}
-                      className="text-slate-400 hover:text-rose-400 p-1"
+                      className="text-[#b5a89c] hover:text-[#e86a38] p-1"
                       aria-label="Remove feature"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -387,7 +382,6 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                 ))}
               </div>
 
-              {/* Add feature input */}
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -400,12 +394,12 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
                       handleAddFeature();
                     }
                   }}
-                  className="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#0a0908]/70 border border-[#a39589]/35 text-white text-xs placeholder:text-[#8b8178] focus:outline-none focus:border-[#f6d48f] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={handleAddFeature}
-                  className="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  className="px-3.5 py-2 rounded-xl lg-tile hover:bg-[#14110f]/80 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -415,17 +409,17 @@ export const RegisterPortalModal: React.FC<RegisterPortalModalProps> = ({
           </div>
 
           {/* Footer Controls */}
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-[#a39589]/25 flex items-center justify-between">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition-colors"
+              className="px-4 py-2 rounded-xl lg-tile hover:bg-white/10 text-xs font-semibold text-white transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-blue-500/25 transition-all"
+              className="px-5 py-2 rounded-xl lg-primary-btn text-xs font-bold flex items-center gap-2 transition-all"
             >
               <span>Register & Launch Portal</span>
               <ArrowRight className="w-4 h-4" />

@@ -2238,43 +2238,38 @@ export const SuperAdminPortal: React.FC<Props> = ({ onBackToHub }) => {
     }));
   };
 
-  const themeClass =
-    state.config.theme === 'enil-emerald'
-      ? 'bg-[#071614] border-emerald-800/60'
-      : state.config.theme === 'enil-slate'
-      ? 'bg-[#1a110e] border-orange-900/50'
-      : 'bg-[#110d20]/60 border-purple-900/40';
-
   const pendingReqCount = state.accessRequests.filter((r) => r.status === 'pending').length;
   const suspendedCount = state.users.filter((u) => u.status === 'suspended').length;
   const pendingUserCount = state.users.filter((u) => u.status === 'pending').length;
 
   return (
-    <div className={`space-y-5 rounded-2xl ${state.config.theme !== 'enil-midnight' ? `p-4 border ${themeClass}` : ''}`}>
+    <div className="space-y-5">
       {/* Portal Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[26px] px-5 py-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onBackToHub}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-white transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-slate-700">|</span>
-          <div>
-            <div className="text-sm font-bold text-white flex items-center gap-2">
-              <span>{state.config.appName} — {t.superAdmin}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+          <span className="text-white/35">/</span>
+          <div className="min-w-0">
+            <div className="font-display text-sm font-bold text-white flex items-center gap-2 truncate">
+              <span className="truncate">{state.config.appName} — {t.superAdmin}</span>
+              <span className="text-[11px] font-mono text-[#fff1d0] shrink-0">
                 SA-00
               </span>
             </div>
-            <div className="text-[10px] text-slate-400">{state.org.name} • {state.config.language.toUpperCase()}</div>
+            <div className="text-[11px] text-white/74 truncate">
+              {state.org.name} · {state.config.language.toUpperCase()}
+            </div>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
-          <ShieldAlert className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#fff1d0] whitespace-nowrap shrink-0">
+          <ShieldAlert className="w-3.5 h-3.5 text-[#f09067] shrink-0" />
           <span>No Business Approval Authority</span>
-          <Lock className="w-3 h-3" />
+          <Lock className="w-3 h-3 text-white/75 shrink-0" />
         </div>
       </div>
 

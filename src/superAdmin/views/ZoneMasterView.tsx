@@ -87,20 +87,20 @@ type PerfMetricKey =
   | 'maintenanceRequests';
 
 const PERF_METRICS: { key: PerfMetricKey; label: string; suffix: string; color: string }[] = [
-  { key: 'surveyCompletionPct', label: 'Survey Completion', suffix: '%', color: '#38bdf8' },
-  { key: 'installationProgressPct', label: 'Installation Progress', suffix: '%', color: '#3b82f6' },
-  { key: 'commissioningProgressPct', label: 'Commissioning Progress', suffix: '%', color: '#8b5cf6' },
-  { key: 'completionPct', label: 'Overall Completion', suffix: '%', color: '#10b981' },
-  { key: 'operationalPlantCount', label: 'Operational Plants', suffix: '', color: '#22c55e' },
-  { key: 'maintenanceRequests', label: 'Maintenance Requests', suffix: '', color: '#f59e0b' },
+  { key: 'surveyCompletionPct', label: 'Survey Completion', suffix: '%', color: '#d6e9f7' },
+  { key: 'installationProgressPct', label: 'Installation Progress', suffix: '%', color: '#a3c8e3' },
+  { key: 'commissioningProgressPct', label: 'Commissioning Progress', suffix: '%', color: '#c97834' },
+  { key: 'completionPct', label: 'Overall Completion', suffix: '%', color: '#8ec5e8' },
+  { key: 'operationalPlantCount', label: 'Operational Plants', suffix: '', color: '#a3c8e3' },
+  { key: 'maintenanceRequests', label: 'Maintenance Requests', suffix: '', color: '#f6d48f' },
 ];
 
 const PROJECT_STATUS_STYLE: Record<ZoneProjectRecord['status'], string> = {
-  Survey: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
-  Installation: 'bg-blue-500/15 text-blue-300 border border-blue-500/30',
-  Commissioning: 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
-  Operational: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-  Maintenance: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
+  Survey: 'bg-[#d6e9f7]/15 text-[#d6e9f7] border border-[#d6e9f7]/30',
+  Installation: 'bg-[#a3c8e3]/15 text-[#a3c8e3] border border-[#a3c8e3]/30',
+  Commissioning: 'bg-[#c97834]/15 text-[#e39a4b] border border-[#c97834]/30',
+  Operational: 'bg-[#8ec5e8]/15 text-[#a3c8e3] border border-[#8ec5e8]/30',
+  Maintenance: 'bg-[#f6d48f]/15 text-[#f6d48f] border border-[#f6d48f]/30',
 };
 
 export const ZoneMasterView: React.FC<Props> = ({
@@ -484,7 +484,7 @@ export const ZoneMasterView: React.FC<Props> = ({
               { label: 'Total Schools', val: kpi.totalSchools, color: 'text-blue-400' },
               { label: 'Solar Plants', val: kpi.totalSolarPlants, color: 'text-amber-400' },
               { label: 'Assigned Employees', val: kpi.totalEmployeesAssigned, color: 'text-indigo-300' },
-              { label: 'Ongoing Projects', val: kpi.totalOngoingProjects, color: 'text-purple-400' },
+              { label: 'Ongoing Projects', val: kpi.totalOngoingProjects, color: 'text-[#e39a4b]' },
             ].map((card) => (
               <div key={card.label} className="bg-slate-900/75 border border-slate-800 rounded-xl p-3">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">{card.label}</div>
@@ -737,7 +737,7 @@ export const ZoneMasterView: React.FC<Props> = ({
                         <td className="px-3 py-2.5 text-center text-white">{m.schoolCount}</td>
                         <td className="px-3 py-2.5 text-center text-amber-300">{m.solarPlantCount}</td>
                         <td className="px-3 py-2.5 text-center text-white">{m.employeeCount}</td>
-                        <td className="px-3 py-2.5 text-center text-purple-300">{m.activeProjectCount}</td>
+                        <td className="px-3 py-2.5 text-center text-[#e39a4b]">{m.activeProjectCount}</td>
                         <td className="px-3 py-2.5">
                           <span className={`text-[10px] px-2 py-0.5 rounded font-semibold ${z.enabled !== false ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-700 text-slate-300'}`}>
                             {z.enabled !== false ? 'Active' : 'Inactive'}
@@ -1345,8 +1345,8 @@ export const ZoneMasterView: React.FC<Props> = ({
                   const y = 170 - t * 140;
                   return (
                     <g key={t}>
-                      <line x1={48} x2={620} y1={y} y2={y} stroke="#1e293b" strokeWidth="1" />
-                      <text x={40} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">
+                      <line x1={48} x2={620} y1={y} y2={y} stroke="#3a3027" strokeWidth="1" />
+                      <text x={40} y={y + 4} textAnchor="end" fontSize="10" fill="#b5a89c">
                         {Math.round(chartMax * t)}{activeMetricDef.suffix}
                       </text>
                     </g>
@@ -1362,13 +1362,13 @@ export const ZoneMasterView: React.FC<Props> = ({
                   return (
                     <g key={z.id}>
                       <rect x={x} y={y} width={barW} height={Math.max(4, h)} rx="6" fill={activeMetricDef.color} opacity="0.9" />
-                      <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">
+                      <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
                         {val}{activeMetricDef.suffix}
                       </text>
-                      <text x={x + barW / 2} y={188} textAnchor="middle" fontSize="10" fontWeight="600" fill="#94a3b8">
+                      <text x={x + barW / 2} y={188} textAnchor="middle" fontSize="10" fontWeight="600" fill="#dfd7ce">
                         {z.code}
                       </text>
-                      <text x={x + barW / 2} y={202} textAnchor="middle" fontSize="9" fill="#64748b">
+                      <text x={x + barW / 2} y={202} textAnchor="middle" fontSize="9" fill="#b5a89c">
                         {z.name.split('&')[0].trim()}
                       </text>
                     </g>
@@ -1395,7 +1395,7 @@ export const ZoneMasterView: React.FC<Props> = ({
                     <div className="flex justify-between"><span className="text-slate-400">Commissioning</span><span>{m.commissioningProgressPct}%</span></div>
                     <div className="flex justify-between"><span className="text-slate-400">Operational Plants</span><span className="text-emerald-300">{m.operationalPlantCount}</span></div>
                     <div className="flex justify-between"><span className="text-slate-400">Maint. Requests</span><span className="text-amber-300">{m.maintenanceRequests}</span></div>
-                    <div className="flex justify-between"><span className="text-slate-400">Pending Insp.</span><span className="text-purple-300">{m.pendingInspections}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-400">Pending Insp.</span><span className="text-[#e39a4b]">{m.pendingInspections}</span></div>
                   </div>
                 </div>
               );
@@ -1606,7 +1606,7 @@ export const ZoneMasterView: React.FC<Props> = ({
               <div><span className="text-slate-500">Operational Plants:</span> <span className="text-emerald-300">{activeProject.operationalPlants}</span></div>
               <div><span className="text-slate-500">Pending Installations:</span> <span className="text-amber-300">{activeProject.pendingInstallations}</span></div>
               <div><span className="text-slate-500">Maintenance Req.:</span> <span className="text-white">{activeProject.maintenanceRequests}</span></div>
-              <div><span className="text-slate-500">Pending Inspections:</span> <span className="text-purple-300">{activeProject.pendingInspections}</span></div>
+              <div><span className="text-slate-500">Pending Inspections:</span> <span className="text-[#e39a4b]">{activeProject.pendingInspections}</span></div>
             </div>
             <div className="border-t border-slate-800 pt-3 space-y-2">
               <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Reassign Project to Another Zone</div>

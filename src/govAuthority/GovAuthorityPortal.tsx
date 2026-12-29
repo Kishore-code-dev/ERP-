@@ -266,68 +266,68 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
   return (
     <div className="space-y-4">
       {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[26px] px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white">
+          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-[#dfd7ce] hover:text-white whitespace-nowrap">
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-emerald-800">|</span>
-          <div className="flex items-center gap-2">
-            <Landmark className="w-4 h-4 text-emerald-400" />
+          <span className="text-[#a39589]/50">|</span>
+          <div className="flex items-center gap-2.5">
+            <Landmark className="w-4 h-4 text-[#f6d48f] shrink-0" />
             <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
+              <div className="text-sm font-bold font-display text-white flex items-center gap-2">
                 <span>Government Authority Portal</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">GA-01</span>
+                <span className="text-[11px] font-mono text-[#d6e9f7]">GA-01</span>
               </div>
-              <div className="text-[10px] text-emerald-200/80">
-                {state.official.name} • {state.official.designation} • Scope: {perms.additional.accessOutOfScopeProjects ? 'All Zones (Admin Grant)' : perms.assignedDistricts.join(', ')}
+              <div className="text-[11px] text-[#dfd7ce]">
+                {state.official.name} · {state.official.designation} · Scope: {perms.additional.accessOutOfScopeProjects ? 'All Zones (Admin Grant)' : perms.assignedDistricts.join(', ')}
               </div>
             </div>
           </div>
         </div>
         <button
           onClick={handleLogout}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 font-semibold"
+          className="px-3 py-1.5 rounded-xl lg-tile hover:bg-[#14110f]/80 text-xs text-white inline-flex items-center gap-1.5 font-semibold whitespace-nowrap"
         >
           <LogOut className="w-3.5 h-3.5" /> Sign Out
         </button>
       </div>
 
       {feedback && (
-        <div className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
-          {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+        <div className={`p-3 rounded-2xl lg-glass border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'border-[#e86a38]/45 text-[#f6c4ae]' : 'border-[#8ec5e8]/45 text-[#8ec5e8]'}`}>
+          {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-[#e86a38]" /> : <CheckCircle2 className="w-4 h-4 text-[#8ec5e8]" />}
           <span>{feedback.text}</span>
         </div>
       )}
 
       <div className="flex flex-col lg:flex-row gap-5">
         {/* Sidebar */}
-        <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 h-fit lg:sticky lg:top-20">
-          <div className="px-3 py-2 mb-2 border-b border-slate-800">
-            <div className="text-[11px] font-extrabold tracking-widest text-emerald-400">GOV AUTHORITY</div>
-            <div className="text-[10px] text-slate-400">Perms managed by Super Admin</div>
+        <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 h-fit lg:sticky lg:top-24">
+          <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 mb-2 border-b border-white/16 flex items-center justify-between lg:block">
+            <div className="text-[11px] font-bold tracking-widest text-[#f6d48f]">GOV AUTHORITY</div>
+            <div className="text-[11px] text-[#b5a89c]">Perms managed by Super Admin</div>
           </div>
-          <nav aria-label="Government Authority Sidebar" className="space-y-1">
+          <nav aria-label="Government Authority Sidebar" className="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-x-visible no-scrollbar pb-1 lg:pb-0">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setSection(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  section === item.id ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full lg:rounded-xl text-xs font-medium transition-colors whitespace-nowrap ${
+                  section === item.id ? 'lg-primary-btn font-semibold' : 'text-[#dfd7ce] bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
                 }`}
               >
-                <span className="flex items-center gap-2.5">{item.icon}<span>{item.label}</span></span>
+                <span className="flex items-center gap-2">{item.icon}<span>{item.label}</span></span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${section === item.id ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-300'}`}>
+                  <span className={`font-mono tabular-nums text-[10px] font-bold ${section === item.id ? 'text-[#0a0908]' : 'text-[#e86a38]'}`}>
                     {item.badge}
                   </span>
                 )}
               </button>
             ))}
           </nav>
-          <div className="mt-3 pt-3 border-t border-slate-800 px-2 text-[10px] text-slate-400 space-y-1">
-            <div className="flex items-center gap-1"><Lock className="w-3 h-3 text-emerald-400" /> Internal Costs: <strong className={perms.additional.viewInternalCosts ? 'text-amber-300' : 'text-slate-500'}>{perms.additional.viewInternalCosts ? 'Visible' : 'Hidden'}</strong></div>
-            <div>Access Type: <strong className="text-slate-200 capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
+          <div className="hidden lg:block mt-3 pt-3 border-t border-white/16 px-2 text-[11px] text-[#b5a89c] space-y-1">
+            <div className="flex items-center gap-1"><Lock className="w-3 h-3 text-[#8ec5e8]" /> Internal Costs: <strong className={perms.additional.viewInternalCosts ? 'text-[#f6d48f]' : 'text-[#8b8178]'}>{perms.additional.viewInternalCosts ? 'Visible' : 'Hidden'}</strong></div>
+            <div>Access Type: <strong className="text-white capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
           </div>
         </aside>
 
@@ -336,58 +336,58 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
           {section === 'dashboard' && (
             <div className="space-y-5">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Assigned Schools</div>
-                  <div className="text-2xl font-bold font-mono text-white mt-1">{visibleProjects.length}</div>
+                <div className="p-4 rounded-2xl lg-tile">
+                  <div className="text-[11px] font-medium text-[#b5a89c]">Assigned Schools</div>
+                  <div className="text-2xl font-bold font-display tabular-nums text-white mt-1">{visibleProjects.length}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Solar Projects</div>
-                  <div className="text-2xl font-bold font-mono text-white mt-1">{visibleProjects.length}</div>
-                  <div className="text-[10px] text-slate-400">{inProgressCount} in progress • {completedCount} completed</div>
+                <div className="p-4 rounded-2xl lg-tile">
+                  <div className="text-[11px] font-medium text-[#b5a89c]">Solar Projects</div>
+                  <div className="text-2xl font-bold font-display tabular-nums text-white mt-1">{visibleProjects.length}</div>
+                  <div className="text-[11px] text-[#b5a89c]">{inProgressCount} in progress · {completedCount} completed</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Pending Inspections</div>
-                  <div className="text-2xl font-bold font-mono text-amber-400 mt-1">{pendingInspections}</div>
+                <div className="p-4 rounded-2xl lg-tile">
+                  <div className="text-[11px] font-medium text-[#b5a89c]">Pending Inspections</div>
+                  <div className="text-2xl font-bold font-display tabular-nums text-[#f6d48f] mt-1">{pendingInspections}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Approvals Waiting</div>
-                  <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">{pendingHandovers + pendingAcceptances}</div>
-                  <div className="text-[10px] text-slate-400">{pendingHandovers} handover • {pendingAcceptances} acceptance</div>
+                <div className="p-4 rounded-2xl lg-tile">
+                  <div className="text-[11px] font-medium text-[#b5a89c]">Approvals Waiting</div>
+                  <div className="text-2xl font-bold font-display tabular-nums text-[#8ec5e8] mt-1">{pendingHandovers + pendingAcceptances}</div>
+                  <div className="text-[11px] text-[#b5a89c]">{pendingHandovers} handover · {pendingAcceptances} acceptance</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-                  <h3 className="text-sm font-bold text-white">District-wise Project Progress</h3>
+                <div className="p-5 rounded-[24px] lg-glass space-y-3">
+                  <h3 className="text-sm font-bold font-display text-white">District-wise Project Progress</h3>
                   {visibleProjects.map((p) => (
                     <div key={p.id} className="space-y-1 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-200">{p.district} — {p.schoolName}</span>
-                        <span className="font-mono text-emerald-400">{p.progressPct}%</span>
+                        <span className="text-[#dfd7ce]">{p.district} — {p.schoolName}</span>
+                        <span className="font-mono tabular-nums text-[#8ec5e8]">{p.progressPct}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                        <div className={`h-full rounded-full ${p.installationStatus === 'Delayed' ? 'bg-rose-500' : 'bg-emerald-500'}`} style={{ width: `${p.progressPct}%` }} />
+                      <div className="h-2 rounded-full bg-[#0a0908]/60 overflow-hidden">
+                        <div className={`h-full rounded-full ${p.installationStatus === 'Delayed' ? 'bg-[#e86a38]' : 'bg-[#8ec5e8]'}`} style={{ width: `${p.progressPct}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-400" /> Critical Alerts & Delayed Projects ({delayedCount})
+                <div className="p-5 rounded-[24px] lg-glass space-y-3">
+                  <h3 className="text-sm font-bold font-display text-white flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#e86a38]" /> Critical Alerts &amp; Delayed Projects ({delayedCount})
                   </h3>
                   {visibleProjects.filter((p) => p.installationStatus === 'Delayed').map((p) => (
-                    <div key={p.id} className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs">
-                      <div className="font-bold text-rose-200">{p.code} • {p.schoolName}</div>
-                      <div className="text-rose-200/80 text-[11px]">{p.delayReason}</div>
+                    <div key={p.id} className="p-3 rounded-xl bg-[#e86a38]/15 border border-[#e86a38]/40 text-xs">
+                      <div className="font-bold text-[#f6c4ae]">{p.code} · {p.schoolName}</div>
+                      <div className="text-[#dfd7ce] text-[11px]">{p.delayReason}</div>
                     </div>
                   ))}
-                  <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                    <div className="text-[10px] uppercase font-bold text-slate-400">Recent Approval History</div>
+                  <div className="pt-2 border-t border-[#a39589]/25 space-y-1.5">
+                    <div className="text-[11px] font-semibold text-[#b5a89c]">Recent Approval History</div>
                     {state.approvalHistory.slice(0, 3).map((a) => (
-                      <div key={a.id} className="text-[11px] text-slate-300 flex justify-between">
+                      <div key={a.id} className="text-[11px] text-[#dfd7ce] flex justify-between">
                         <span>{a.projectCode} {a.stage} — <strong>{a.decision}</strong></span>
-                        <span className="font-mono text-slate-500">{a.timestamp}</span>
+                        <span className="font-mono text-[#b5a89c]">{a.timestamp}</span>
                       </div>
                     ))}
                   </div>

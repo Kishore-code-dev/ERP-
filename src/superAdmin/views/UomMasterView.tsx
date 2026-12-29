@@ -163,7 +163,7 @@ export const UomMasterView: React.FC<Props> = ({ state, onAddUom, onToggleUom })
                 <td className="py-2.5 px-3 font-semibold text-white">
                   {u.name}
                   {u.isDefault && <span className="ml-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">DEFAULT</span>}
-                  {u.isCustom && <span className="ml-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">CUSTOM</span>}
+                  {u.isCustom && <span className="ml-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#f6d48f]/15 text-[#f6d48f]">CUSTOM</span>}
                 </td>
                 <td className="py-2.5 px-3">{u.category}</td>
                 <td className="py-2.5 px-3 font-mono text-slate-300">1 {u.symbol} = {u.conversionFactorToBase} {u.baseUnitCode}</td>

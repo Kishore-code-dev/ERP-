@@ -254,7 +254,7 @@ export const RolePermissionView: React.FC<Props> = ({
                       <div className="font-bold text-white text-sm leading-snug">{r.name}</div>
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                         <span className="text-[10px] font-mono text-blue-300">{r.code}</span>
-                        {r.isFutureRole && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">FUTURE ROLE</span>}
+                        {r.isFutureRole && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#f6d48f]/20 text-[#f6d48f] border border-[#f6d48f]/30">FUTURE ROLE</span>}
                         {r.isCustom && !r.isFutureRole && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">CUSTOM</span>}
                         {disabled && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">DISABLED</span>}
                       </div>

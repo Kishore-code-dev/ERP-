@@ -56,6 +56,7 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
   suspendedUsersCount,
   pendingUsersCount,
 }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     users: true,
     roles: false,
@@ -634,39 +635,68 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleSelect = (section: SuperAdminSection) => {
+    onSelectSection(section);
+    setMobileOpen(false);
+  };
+
+  const activeLabel =
+    groups.find((g) => g.section === activeSection)?.label ||
+    groups
+      .flatMap((g) => g.children || [])
+      .find((c) => c.section === activeSection)?.label ||
+    'Dashboard';
+
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col h-fit lg:sticky lg:top-20">
-      <div className="px-3 py-2.5 mb-2 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <div className="text-[11px] font-extrabold tracking-widest text-blue-400">
-            SUPER ADMIN
+    <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[24px] lg:rounded-[30px] p-3 lg:p-3.5 flex flex-col h-fit lg:sticky lg:top-24">
+      <div className="px-2 sm:px-2.5 py-1.5 lg:py-2.5 lg:mb-2 lg:border-b border-white/18 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-display text-xs font-bold tracking-tight text-white">
+            Super Admin
           </div>
-          <div className="text-[10px] text-slate-400">Platform Governance</div>
+          <div className="text-[11px] text-white/72 truncate">
+            <span className="lg:hidden">{activeLabel}</span>
+            <span className="hidden lg:inline">Platform Governance</span>
+          </div>
         </div>
-        <span
-          className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300"
-          title="Restricted: No Business Approval Authority"
-        >
-          <Lock className="w-3.5 h-3.5" />
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            className="text-[#fff1d0] hidden lg:inline-flex"
+            title="Restricted: No Business Approval Authority"
+          >
+            <Lock className="w-3.5 h-3.5" />
+          </span>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full lg-active-pill text-[11px] font-semibold"
+          >
+            <span>{mobileOpen ? 'Close Menu' : 'All Modules'}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobileOpen ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
       </div>
 
-      <nav aria-label="Super Admin Sidebar" className="space-y-1 max-h-[75vh] overflow-y-auto pr-1">
+      <nav
+        aria-label="Super Admin Sidebar"
+        className={`${mobileOpen ? 'block mt-2.5 pt-2.5 border-t border-white/18' : 'hidden'} lg:block space-y-1 max-h-[60vh] lg:max-h-[76vh] overflow-y-auto pr-1`}
+      >
         {groups.map((group) => {
           if (!group.children && group.section) {
             const active = activeSection === group.section;
             return (
               <button
                 key={group.id}
-                onClick={() => onSelectSection(group.section!)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                onClick={() => handleSelect(group.section!)}
+                className={`relative w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-medium transition-all ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'lg-active-pill font-semibold'
+                    : 'text-white/85 hover:bg-white/12 hover:text-white border border-transparent'
                 }`}
               >
-                {group.icon}
-                <span>{group.label}</span>
+                <span className={`shrink-0 ${active ? 'text-[#fff1d0]' : 'text-white/75'}`}>{group.icon}</span>
+                <span className="truncate">{group.label}</span>
               </button>
             );
           }
@@ -679,40 +709,40 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => toggleGroup(group.id)}
                 aria-expanded={isOpen}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`relative w-full flex items-center justify-between px-3 py-2 rounded-full text-xs font-medium transition-all ${
                   hasActiveChild
-                    ? 'bg-slate-800/90 text-blue-300'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    ? 'lg-active-pill font-semibold'
+                    : 'text-white/85 hover:bg-white/12 hover:text-white border border-transparent'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  {group.icon}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className={`shrink-0 ${hasActiveChild ? 'text-[#fff1d0]' : 'text-white/75'}`}>{group.icon}</span>
                   <span className="truncate">{group.label}</span>
                 </span>
                 {isOpen ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/70 shrink-0" />
                 ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-white/70 shrink-0" />
                 )}
               </button>
 
               {isOpen && group.children && (
-                <div className="ml-4 pl-3 border-l border-slate-800 space-y-0.5 py-0.5">
+                <div className="ml-3.5 pl-2.5 border-l border-white/18 space-y-0.5 py-0.5">
                   {group.children.map((child) => {
                     const active = activeSection === child.section;
                     return (
                       <button
                         key={child.section}
-                        onClick={() => onSelectSection(child.section)}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors text-left ${
+                        onClick={() => handleSelect(child.section)}
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-full text-[11.5px] font-medium transition-colors text-left ${
                           active
-                            ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30 font-semibold'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                            ? 'lg-active-pill font-semibold'
+                            : 'text-white/82 hover:text-white hover:bg-white/12 border border-transparent'
                         }`}
                       >
                         <span className="truncate">{child.label}</span>
                         {typeof child.badge === 'number' && child.badge > 0 && (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                          <span className="text-[11px] font-mono font-semibold text-[#fff1d0] ml-1 shrink-0">
                             {child.badge}
                           </span>
                         )}

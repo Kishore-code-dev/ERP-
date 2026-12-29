@@ -126,8 +126,8 @@ export const ContractorSubcontractorView: React.FC<Props> = ({
           <Briefcase className="w-5 h-5 text-amber-400" />
         </div>
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
-          <div><div className="text-[11px] text-slate-400">Pending Review</div><div className="text-xl font-bold text-purple-300">{contractors.filter((c) => c.approvalStatus === 'Pending Review').length + subcontractors.filter((s) => s.approvalStatus === 'Pending Review').length}</div></div>
-          <GitBranch className="w-5 h-5 text-purple-400" />
+          <div><div className="text-[11px] text-slate-400">Pending Review</div><div className="text-xl font-bold text-[#f6d48f]">{contractors.filter((c) => c.approvalStatus === 'Pending Review').length + subcontractors.filter((s) => s.approvalStatus === 'Pending Review').length}</div></div>
+          <GitBranch className="w-5 h-5 text-[#c97834]" />
         </div>
       </div>
 
@@ -232,7 +232,7 @@ export const ContractorSubcontractorView: React.FC<Props> = ({
                 <tr key={s.id} className="hover:bg-slate-800/40">
                   <td className="py-2.5 px-3">
                     <div className="font-semibold text-white">{s.name}</div>
-                    <div className="text-[10px] font-mono text-purple-300">{s.code} • {s.workforceSize} workers</div>
+                    <div className="text-[10px] font-mono text-[#e39a4b]">{s.code} • {s.workforceSize} workers</div>
                   </td>
                   <td className="py-2.5 px-3 text-slate-200">{ctrMap.get(s.parentContractorId)?.name || '—'}</td>
                   <td className="py-2.5 px-3">{s.specialisation}</td>
@@ -271,7 +271,7 @@ export const ContractorSubcontractorView: React.FC<Props> = ({
                   {linkedSubs.map((s) => (
                     <div key={s.id} className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] flex items-center justify-between">
                       <div>
-                        <div className="font-semibold text-white"><span className="text-[9px] font-mono text-purple-300 mr-1.5">SUB</span>{s.name}</div>
+                        <div className="font-semibold text-white"><span className="text-[9px] font-mono text-[#e39a4b] mr-1.5">SUB</span>{s.name}</div>
                         <div className="text-[10px] text-slate-400">{s.specialisation} • {s.workOrderNo} • {s.assignedSchoolCount} schools</div>
                       </div>
                       <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${s.enabled ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}`}>{s.enabled ? 'Active' : 'Hold'}</span>
@@ -288,7 +288,7 @@ export const ContractorSubcontractorView: React.FC<Props> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-4 text-xs">
           <div className="flex items-center gap-2">
             <button onClick={() => setRegisterKind('main')} className={`px-3 py-1.5 rounded-lg font-semibold ${registerKind === 'main' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300'}`}>Main Contractor</button>
-            <button onClick={() => setRegisterKind('sub')} className={`px-3 py-1.5 rounded-lg font-semibold ${registerKind === 'sub' ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-300'}`}>Subcontractor</button>
+            <button onClick={() => setRegisterKind('sub')} className={`px-3 py-1.5 rounded-lg font-semibold ${registerKind === 'sub' ? 'bg-[#c97834] text-white' : 'bg-slate-800 text-slate-300'}`}>Subcontractor</button>
           </div>
           {registerKind === 'main' ? (
             <form
@@ -397,7 +397,7 @@ export const ContractorSubcontractorView: React.FC<Props> = ({
               <label className="space-y-1"><span className="text-slate-400">Work Order No.</span><input value={subForm.workOrderNo} onChange={(e) => setSubForm({ ...subForm, workOrderNo: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" /></label>
               <label className="space-y-1"><span className="text-slate-400">Workforce Size</span><input type="number" value={subForm.workforceSize} onChange={(e) => setSubForm({ ...subForm, workforceSize: Number(e.target.value) })} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" /></label>
               <label className="space-y-1"><span className="text-slate-400">Work Order Value (INR)</span><input type="number" value={subForm.workOrderValueInr} onChange={(e) => setSubForm({ ...subForm, workOrderValueInr: Number(e.target.value) })} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" /></label>
-              <div className="md:col-span-3 flex justify-end"><button type="submit" className="px-4 py-2 rounded-lg bg-purple-600 text-white font-bold">Submit Subcontractor</button></div>
+              <div className="md:col-span-3 flex justify-end"><button type="submit" className="px-4 py-2 rounded-lg bg-[#c97834] text-white font-bold">Submit Subcontractor</button></div>
             </form>
           )}
         </div>

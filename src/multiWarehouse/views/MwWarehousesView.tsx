@@ -18,17 +18,17 @@ export const MwWarehousesView: React.FC<Props> = ({ state, mode, onToggleWarehou
           <p className="text-xs text-slate-400">Verified regional storage facilities mapped across ENIL's four operational zones.</p>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <svg viewBox="0 0 420 280" className="w-full h-72 rounded-xl bg-slate-950 border border-slate-800">
-            <rect width="420" height="280" fill="#020617" />
-            {[1, 2, 3, 4].map((i) => <line key={i} x1="0" y1={i * 56} x2="420" y2={i * 56} stroke="#1e293b" strokeDasharray="4 4" />)}
+          <svg viewBox="0 0 420 280" className="w-full h-72 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
+            <rect width="420" height="280" fill="#0a0908" />
+            {[1, 2, 3, 4].map((i) => <line key={i} x1="0" y1={i * 56} x2="420" y2={i * 56} stroke="#3a3027" strokeDasharray="4 4" />)}
             {state.warehouses.map((w) => {
               const x = 40 + ((w.lng - 76) / 8) * 340;
               const y = 240 - ((w.lat - 9) / 10) * 200;
               return (
                 <g key={w.id}>
-                  <circle cx={x} cy={y} r="14" fill="#10b981" fillOpacity="0.2" stroke="#10b981" strokeWidth="2" />
-                  <circle cx={x} cy={y} r="4" fill="#10b981" />
-                  <text x={x + 16} y={y + 4} fill="#e2e8f0" fontSize="10" fontWeight="bold">{w.code} ({w.district})</text>
+                  <circle cx={x} cy={y} r="14" fill="#8ec5e8" fillOpacity="0.2" stroke="#8ec5e8" strokeWidth="2" />
+                  <circle cx={x} cy={y} r="4" fill="#8ec5e8" />
+                  <text x={x + 16} y={y + 4} fill="#f5efe6" fontSize="10" fontWeight="bold">{w.code} ({w.district})</text>
                 </g>
               );
             })}

@@ -25,13 +25,13 @@ interface Props {
   ) => void;
 }
 
-const ZONE_COLORS = ['#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
+const ZONE_COLORS = ['#d6e9f7', '#8ec5e8', '#c97834', '#f6d48f'];
 const GPS_BADGE: Record<GpsVerificationStatus, string> = {
-  Verified: 'bg-emerald-500/15 text-emerald-300',
-  'Pending Verification': 'bg-blue-500/15 text-blue-300',
-  Missing: 'bg-rose-500/15 text-rose-300',
-  Duplicate: 'bg-purple-500/15 text-purple-300',
-  Suspicious: 'bg-amber-500/15 text-amber-300',
+  Verified: 'bg-[#8ec5e8]/15 text-[#a3c8e3]',
+  'Pending Verification': 'bg-[#d6e9f7]/15 text-[#d6e9f7]',
+  Missing: 'bg-[#e86a38]/15 text-[#f09067]',
+  Duplicate: 'bg-[#c97834]/15 text-[#e39a4b]',
+  Suspicious: 'bg-[#f6d48f]/15 text-[#f6d48f]',
 };
 
 export const SchoolGpsMapView: React.FC<Props> = ({ state, schools, onUpdateSchoolGps }) => {
@@ -118,7 +118,7 @@ export const SchoolGpsMapView: React.FC<Props> = ({ state, schools, onUpdateScho
           { label: 'GPS Completion', value: `${stats.gpsCoveragePct}%`, tone: 'text-emerald-300', status: 'all' as const },
           { label: 'Verified Pins', value: stats.gpsVerified.toLocaleString('en-IN'), tone: 'text-cyan-300', status: 'Verified' as const },
           { label: 'Missing GPS', value: anomalies.missing.length.toLocaleString('en-IN'), tone: 'text-rose-300', status: 'Missing' as const },
-          { label: 'Duplicate Coords', value: stats.gpsDuplicate.toLocaleString('en-IN'), tone: 'text-purple-300', status: 'Duplicate' as const },
+          { label: 'Duplicate Coords', value: stats.gpsDuplicate.toLocaleString('en-IN'), tone: 'text-[#e39a4b]', status: 'Duplicate' as const },
           { label: 'Suspicious / Out-of-Bounds', value: anomalies.suspicious.length.toLocaleString('en-IN'), tone: 'text-amber-300', status: 'Suspicious' as const },
         ].map((k) => (
           <button
@@ -177,14 +177,14 @@ export const SchoolGpsMapView: React.FC<Props> = ({ state, schools, onUpdateScho
                 ))}
               </div>
             </div>
-            <svg viewBox="0 0 640 320" className="w-full h-80 rounded-xl bg-slate-950 border border-slate-800">
-              <polygon points={coastPoints} fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
-              <text x="200" y="96" fill="#334155" opacity="0.55" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">ANDHRA PRADESH</text>
-              <text x="395" y="218" fill="#334155" opacity="0.55" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">BAY OF BENGAL</text>
-              <text x="315" y="276" fill="#334155" opacity="0.55" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">TAMIL NADU</text>
+            <svg viewBox="0 0 640 320" className="w-full h-80 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
+              <polygon points={coastPoints} fill="#0f0c0a" stroke="#3a3027" strokeWidth="1.4" />
+              <text x="200" y="96" fill="#3a3027" opacity="0.7" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">ANDHRA PRADESH</text>
+              <text x="395" y="218" fill="#3a3027" opacity="0.7" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">BAY OF BENGAL</text>
+              <text x="315" y="276" fill="#3a3027" opacity="0.7" fontSize="10" fontWeight="700" letterSpacing="2" className="pointer-events-none">TAMIL NADU</text>
               {plottedPins.map((s) => {
                 const p = projectCoord(s.latitude!, s.longitude!);
-                const fill = s.gpsStatus === 'Duplicate' ? '#a855f7' : zoneColorMap.get(s.zoneId) || '#3b82f6';
+                const fill = s.gpsStatus === 'Duplicate' ? '#e39a4b' : zoneColorMap.get(s.zoneId) || '#d6e9f7';
                 return (
                   <circle
                     key={s.id}
@@ -307,13 +307,13 @@ export const SchoolGpsMapView: React.FC<Props> = ({ state, schools, onUpdateScho
                 setLngInput(String(c.lng));
               }}
             >
-              <polygon points={coastPoints} fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
+              <polygon points={coastPoints} fill="#0f0c0a" stroke="#3a3027" strokeWidth="1.5" />
               {latInput && lngInput && !Number.isNaN(Number(latInput)) && !Number.isNaN(Number(lngInput)) && (() => {
                 const p = projectCoord(Number(latInput), Number(lngInput));
                 return (
                   <g transform={`translate(${p.x}, ${p.y})`}>
-                    <circle r={12} fill="#f43f5e" opacity="0.25" />
-                    <circle r={5} fill="#f43f5e" stroke="#fff" strokeWidth="2" />
+                    <circle r={12} fill="#e86a38" opacity="0.25" />
+                    <circle r={5} fill="#e86a38" stroke="#ffffff" strokeWidth="2" />
                   </g>
                 );
               })()}

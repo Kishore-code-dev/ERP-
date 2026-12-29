@@ -232,31 +232,31 @@ export const WarehouseManagementPortal: React.FC<Props> = ({ onBackToHub, onSign
   return (
     <div className="space-y-5">
       {/* Top Banner */}
-      <div className="p-4 rounded-2xl bg-slate-900/90 border border-orange-500/30 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 py-3.5 rounded-[26px] lg-glass flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackToHub}
-            className="text-xs text-slate-300 hover:text-white inline-flex items-center gap-1 pr-3 border-r border-slate-700"
+            className="text-xs text-[#dfd7ce] hover:text-white inline-flex items-center gap-1.5 pr-3 border-r border-[#a39589]/30 whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center shrink-0">
-            <Warehouse className="w-5 h-5 text-orange-400" />
+          <div className="w-9 h-9 rounded-full lg-tool flex items-center justify-center shrink-0">
+            <Warehouse className="w-4 h-4 text-[#f6d48f]" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-extrabold text-white truncate">Warehouse Management Portal</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">
+              <h1 className="text-base font-bold font-display text-white truncate">Warehouse Management Portal</h1>
+              <span className="text-[11px] font-mono font-bold text-[#d6e9f7]">
                 WM-01
               </span>
             </div>
-            <div className="text-[11px] text-orange-300/90 truncate">{scopeBadge}</div>
+            <div className="text-[11px] text-[#dfd7ce] truncate">{scopeBadge}</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 inline-flex items-center gap-1.5">
-            <Lock className="w-3 h-3 text-orange-400" /> Live RBAC • Audit Locked
+          <span className="text-[11px] text-[#dfd7ce] inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Lock className="w-3.5 h-3.5 text-[#f6d48f]" /> Live RBAC · Audit Locked
           </span>
           <button type="button" onClick={onSignOut} className={btnGhostCls}>
             <LogOut className="w-3.5 h-3.5" /> Sign Out
@@ -266,10 +266,10 @@ export const WarehouseManagementPortal: React.FC<Props> = ({ onBackToHub, onSign
 
       {toast && (
         <div
-          className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+          className={`p-3 rounded-2xl lg-glass border text-xs font-semibold flex items-center gap-2 ${
             toast.kind === 'ok'
-              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'
-              : 'bg-rose-500/15 border-rose-500/30 text-rose-200'
+              ? 'border-[#8ec5e8]/45 text-[#8ec5e8]'
+              : 'border-[#e86a38]/45 text-[#f6c4ae]'
           }`}
         >
           {toast.kind === 'ok' ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -281,36 +281,38 @@ export const WarehouseManagementPortal: React.FC<Props> = ({ onBackToHub, onSign
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <nav
           aria-label="Warehouse Portal Sidebar"
-          className="lg:col-span-3 p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1"
+          className="lg:col-span-3 p-3 lg:p-3.5 rounded-[22px] lg:rounded-[26px] lg-sidebar h-fit lg:sticky lg:top-24"
         >
-          <div className="px-2.5 pb-2 mb-1 border-b border-slate-800">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-orange-400">Warehouse Portal</div>
-            <div className="text-[11px] text-slate-400">15 Modules • Live RBAC</div>
+          <div className="px-2.5 pb-2 mb-2 border-b border-white/16 flex items-center justify-between lg:block">
+            <div className="text-[11px] font-bold tracking-widest text-[#f6d48f]">WAREHOUSE PORTAL</div>
+            <div className="text-[11px] text-[#b5a89c]">15 Modules · Live RBAC</div>
           </div>
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = section === id;
-            const alertCount = id === 'notifications' ? alerts.length : 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSection(id)}
-                className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors ${
-                  active
-                    ? 'bg-orange-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{label}</span>
-                </span>
-                {alertCount > 0 && (
-                  <span className="text-[10px] px-1.5 rounded bg-rose-500 text-white font-bold">{alertCount}</span>
-                )}
-              </button>
-            );
-          })}
+          <div className="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-x-visible no-scrollbar pb-1 lg:pb-0">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const active = section === id;
+              const alertCount = id === 'notifications' ? alerts.length : 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSection(id)}
+                  className={`shrink-0 lg:shrink lg:w-full px-3 lg:px-2.5 py-2 rounded-full lg:rounded-xl text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors whitespace-nowrap ${
+                    active
+                      ? 'lg-primary-btn font-semibold'
+                      : 'text-[#dfd7ce] bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  {alertCount > 0 && (
+                    <span className={`text-[10px] font-mono font-bold ${active ? 'text-[#0a0908]' : 'text-[#e86a38]'}`}>{alertCount}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="lg:col-span-9 space-y-4">
@@ -1601,10 +1603,10 @@ export const WarehouseManagementPortal: React.FC<Props> = ({ onBackToHub, onSign
         <div className="hidden print:block fixed inset-0 bg-white text-black p-8 z-50">
           <h1 className="text-xl font-bold">{printDoc.title}</h1>
           <div className="text-xs mb-4">Ref: {printDoc.ref} • ENIL Warehouse Management Portal (WM-01)</div>
-          <table className="w-full text-xs border border-gray-300">
+          <table className="w-full text-xs border border-[#dfd7ce]">
             <tbody>
               {printDoc.lines.map(([k, v]) => (
-                <tr key={k} className="border-b border-gray-200">
+                <tr key={k} className="border-b border-[#f5efe6]">
                   <td className="p-2 font-bold w-1/3">{k}</td>
                   <td className="p-2">{v}</td>
                 </tr>

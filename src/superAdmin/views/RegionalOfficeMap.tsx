@@ -39,7 +39,7 @@ interface Props {
   compact?: boolean;
 }
 
-const ZONE_PIN_COLORS = ['#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
+const ZONE_PIN_COLORS = ['#d6e9f7', '#8ec5e8', '#c97834', '#f6d48f'];
 
 export const RegionalOfficeMap: React.FC<Props> = ({
   offices,
@@ -117,38 +117,38 @@ export const RegionalOfficeMap: React.FC<Props> = ({
       >
         <defs>
           <pattern id="roMapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" strokeWidth="0.7" />
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#241e19" strokeWidth="0.7" />
           </pattern>
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="url(#roMapGrid)" />
 
         {/* Subtle latitude / longitude labels */}
-        <text x="10" y="32" fill="#475569" fontSize="9" fontFamily="monospace">19°N</text>
-        <text x="10" y="165" fill="#475569" fontSize="9" fontFamily="monospace">13.5°N</text>
-        <text x="10" y="298" fill="#475569" fontSize="9" fontFamily="monospace">8°N</text>
-        <text x="40" y="312" fill="#475569" fontSize="9" fontFamily="monospace">76°E</text>
-        <text x="305" y="312" fill="#475569" fontSize="9" fontFamily="monospace">80.5°E</text>
-        <text x="580" y="312" fill="#475569" fontSize="9" fontFamily="monospace">85°E</text>
+        <text x="10" y="32" fill="#8b8178" fontSize="9" fontFamily="monospace">19°N</text>
+        <text x="10" y="165" fill="#8b8178" fontSize="9" fontFamily="monospace">13.5°N</text>
+        <text x="10" y="298" fill="#8b8178" fontSize="9" fontFamily="monospace">8°N</text>
+        <text x="40" y="312" fill="#8b8178" fontSize="9" fontFamily="monospace">76°E</text>
+        <text x="305" y="312" fill="#8b8178" fontSize="9" fontFamily="monospace">80.5°E</text>
+        <text x="580" y="312" fill="#8b8178" fontSize="9" fontFamily="monospace">85°E</text>
 
         {/* Regional landmass silhouette */}
         <polygon
           points={coastlinePoints}
-          fill="#0f172a"
-          stroke="#334155"
+          fill="#0f0c0a"
+          stroke="#3a3027"
           strokeWidth="1.5"
         />
 
         {/* Subtle regional labels */}
-        <text x="245" y="110" fill="#1e293b" fontSize="10.5" fontWeight="700" letterSpacing="2">ANDHRA PRADESH</text>
-        <text x="195" y="255" fill="#1e293b" fontSize="10.5" fontWeight="700" letterSpacing="2">TAMIL NADU</text>
-        <text x="415" y="225" fill="#1e293b" fontSize="10.5" fontWeight="600" letterSpacing="2">BAY OF BENGAL</text>
+        <text x="245" y="110" fill="#3a3027" fontSize="10.5" fontWeight="700" letterSpacing="2">ANDHRA PRADESH</text>
+        <text x="195" y="255" fill="#3a3027" fontSize="10.5" fontWeight="700" letterSpacing="2">TAMIL NADU</text>
+        <text x="415" y="225" fill="#3a3027" fontSize="10.5" fontWeight="600" letterSpacing="2">BAY OF BENGAL</text>
 
         {/* Regional office pins */}
         {offices
           .filter((o) => typeof o.latitude === 'number' && typeof o.longitude === 'number')
           .map((o) => {
             const p = projectCoord(o.latitude!, o.longitude!);
-            const color = o.enabled === false ? '#64748b' : zoneColorMap.get(o.zoneId) || '#3b82f6';
+            const color = o.enabled === false ? '#8b8178' : zoneColorMap.get(o.zoneId) || '#d6e9f7';
             const selected = o.id === selectedOfficeId;
             const pillW = Math.max(60, o.code.length * 6.3 + 12);
             const placeLeft = o.code === 'RO-VLR-02' || (o.longitude! < 78 && o.latitude! < 12);
@@ -170,7 +170,7 @@ export const RegionalOfficeMap: React.FC<Props> = ({
                 <circle
                   r={selected ? 6.5 : 5}
                   fill={color}
-                  stroke="#f8fafc"
+                  stroke="#ffffff"
                   strokeWidth={selected ? 2 : 1.5}
                 />
                 <rect
@@ -179,7 +179,7 @@ export const RegionalOfficeMap: React.FC<Props> = ({
                   width={pillW}
                   height={18}
                   rx={4}
-                  fill="#0f172a"
+                  fill="#0a0908"
                   stroke={color}
                   strokeWidth="0.9"
                   opacity="0.94"
@@ -187,7 +187,7 @@ export const RegionalOfficeMap: React.FC<Props> = ({
                 <text
                   x={textX}
                   y={3.5}
-                  fill="#e2e8f0"
+                  fill="#f5efe6"
                   fontSize="9"
                   fontWeight="700"
                   fontFamily="monospace"
@@ -204,12 +204,12 @@ export const RegionalOfficeMap: React.FC<Props> = ({
           const pp = projectCoord(pickerCoord.lat, pickerCoord.lng);
           return (
             <g transform={`translate(${pp.x}, ${pp.y})`}>
-              <circle r={15} fill="#f43f5e" opacity="0.22" />
-              <circle r={6} fill="#f43f5e" stroke="#fff" strokeWidth="2" />
+              <circle r={15} fill="#e86a38" opacity="0.22" />
+              <circle r={6} fill="#e86a38" stroke="#ffffff" strokeWidth="2" />
               <text
                 x={12}
                 y={4}
-                fill="#fda4af"
+                fill="#f6c4ae"
                 fontSize="9.5"
                 fontWeight="700"
                 fontFamily="monospace"

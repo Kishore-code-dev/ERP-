@@ -33,7 +33,7 @@ interface Props {
 }
 
 type TabKey = 'dashboard' | 'directory' | 'register' | 'map' | 'audit';
-const ZONE_COLORS = ['#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
+const ZONE_COLORS = ['#d6e9f7', '#8ec5e8', '#c97834', '#f6d48f'];
 
 export const DistrictMasterView: React.FC<Props> = ({
   state,
@@ -432,7 +432,7 @@ export const DistrictMasterView: React.FC<Props> = ({
                           <div className="flex items-center justify-end gap-1">
                             <button onClick={() => setSelectedDistrict(d)} className="p-1 rounded hover:bg-slate-700 text-slate-300" title="View"><Eye className="w-3.5 h-3.5" /></button>
                             <button onClick={() => openEdit(d)} className="p-1 rounded hover:bg-slate-700 text-blue-300" title="Edit"><Edit3 className="w-3.5 h-3.5" /></button>
-                            <button onClick={() => { setTransferTarget(d); setTransferZoneId(d.zoneId); setTransferOfficeId(d.regionalOfficeId || ''); setTransferReason(''); }} className="p-1 rounded hover:bg-slate-700 text-purple-300" title="Transfer"><ArrowRightLeft className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => { setTransferTarget(d); setTransferZoneId(d.zoneId); setTransferOfficeId(d.regionalOfficeId || ''); setTransferReason(''); }} className="p-1 rounded hover:bg-slate-700 text-[#e39a4b]" title="Transfer"><ArrowRightLeft className="w-3.5 h-3.5" /></button>
                             <button onClick={() => { setStatusTarget(d); setStatusReason(''); }} className="p-1 rounded hover:bg-slate-700 text-amber-300" title="Status"><ShieldAlert className="w-3.5 h-3.5" /></button>
                           </div>
                         </td>
@@ -583,21 +583,21 @@ export const DistrictMasterView: React.FC<Props> = ({
               ))}
             </div>
           </div>
-          <svg viewBox="0 0 640 320" className="w-full h-80 rounded-xl bg-slate-950 border border-slate-800">
-            <polygon points={coastPoints} fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
-            <text x="260" y="100" fill="#1e293b" fontSize="11" fontWeight="700" letterSpacing="2">ANDHRA PRADESH</text>
-            <text x="200" y="255" fill="#1e293b" fontSize="11" fontWeight="700" letterSpacing="2">TAMIL NADU</text>
+          <svg viewBox="0 0 640 320" className="w-full h-80 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
+            <polygon points={coastPoints} fill="#0f0c0a" stroke="#3a3027" strokeWidth="1.5" />
+            <text x="260" y="100" fill="#241e19" fontSize="11" fontWeight="700" letterSpacing="2">ANDHRA PRADESH</text>
+            <text x="200" y="255" fill="#241e19" fontSize="11" fontWeight="700" letterSpacing="2">TAMIL NADU</text>
             {state.districts
               .filter((d) => typeof d.latitude === 'number' && typeof d.longitude === 'number')
               .map((d) => {
                 const p = projectCoord(d.latitude!, d.longitude!);
-                const color = d.enabled === false ? '#64748b' : zoneMap.get(d.zoneId)?.color || '#3b82f6';
+                const color = d.enabled === false ? '#8b8178' : zoneMap.get(d.zoneId)?.color || '#d6e9f7';
                 const sCount = stats.schoolsByDistrict.get(d.id) || 0;
                 const r = Math.max(4, Math.min(8.5, sCount / 55));
                 return (
                   <g key={d.id} transform={`translate(${p.x}, ${p.y})`} className="cursor-pointer" onClick={() => setSelectedDistrict(d)}>
                     <circle r={r + 4} fill={color} opacity="0.2" />
-                    <circle r={r} fill={color} stroke="#f8fafc" strokeWidth="1.2" />
+                    <circle r={r} fill={color} stroke="#ffffff" strokeWidth="1.2" />
                     <title>{`${d.name} (${d.code}) • ${sCount} schools • Survey ${d.surveyProgressPct}% • Install ${d.installProgressPct}%`}</title>
                   </g>
                 );
@@ -695,7 +695,7 @@ export const DistrictMasterView: React.FC<Props> = ({
                   setTransferTarget(null);
                   setFeedback({ type: 'ok', msg: `District ${transferTarget.name} transferred and audited.` });
                 }}
-                className="px-3 py-1.5 rounded-lg bg-purple-600 text-xs font-bold text-white"
+                className="px-3 py-1.5 rounded-lg bg-[#c97834] text-xs font-bold text-white"
               >
                 Confirm Transfer
               </button>
