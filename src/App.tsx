@@ -1,32 +1,47 @@
-import React, { useState, useEffect } from 'react';
-import { Header } from './components/Header';
-import { PortalHubView } from './components/PortalHubView';
-import { PortalDetailView } from './components/PortalDetailView';
-import { RegisterPortalModal } from './components/RegisterPortalModal';
-import { AddModuleModal } from './components/AddModuleModal';
-import { PortalSwitcherModal } from './components/PortalSwitcherModal';
-import { ApprovalsDrawer } from './components/ApprovalsDrawer';
-import { CommandPalette } from './components/CommandPalette';
-import { SuperAdminPortal } from './superAdmin/SuperAdminPortal';
-import { GovAuthorityPortal } from './govAuthority/GovAuthorityPortal';
-import { MainContractorPortal } from './mainContractor/MainContractorPortal';
-import { SubcontractorPortal } from './subcontractor/SubcontractorPortal';
-import { RegionalManagerPortal } from './regionalManager/RegionalManagerPortal';
-import { DistrictManagerPortal } from './districtManager/DistrictManagerPortal';
-import { SchoolManagementPortal } from './schoolPortal/SchoolManagementPortal';
-import { WarehouseManagementPortal } from './warehousePortal/WarehouseManagementPortal';
-import { FieldEngineerPortal } from './fieldEngineer/FieldEngineerPortal';
-import { UnifiedLoginGate } from './auth/UnifiedLoginGate';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
+import { HERO_PLATE_URL, UnifiedLoginGate } from './auth/UnifiedLoginGate';
 import {
   PortalUserAccount,
+  canManagePlatformPortals,
   canUserAccessPortal,
+  filterAccessibleApprovals,
+  filterAccessibleAuditLogs,
+  filterAccessiblePortals,
   loadSavedSession,
   saveSession,
 } from './auth/portalAuth';
-import { Portal, PortalModule, ApprovalItem, UserRole, AuditLog } from './types/portal';
+import type { Portal, PortalModule, ApprovalItem, UserRole, AuditLog } from './types/portal';
 import { INITIAL_PORTALS } from './data/initialPortals';
 import { INITIAL_ROLES, INITIAL_APPROVALS, INITIAL_AUDIT_LOGS } from './data/initialData';
-import { Layers, Shield, Sparkles, Building2 } from 'lucide-react';
+import { Layers } from 'lucide-react';
+
+const Header = lazy(() => import('./components/Header').then((m) => ({ default: m.Header })));
+const PortalHubView = lazy(() => import('./components/PortalHubView').then((m) => ({ default: m.PortalHubView })));
+const PortalDetailView = lazy(() => import('./components/PortalDetailView').then((m) => ({ default: m.PortalDetailView })));
+const RegisterPortalModal = lazy(() => import('./components/RegisterPortalModal').then((m) => ({ default: m.RegisterPortalModal })));
+const AddModuleModal = lazy(() => import('./components/AddModuleModal').then((m) => ({ default: m.AddModuleModal })));
+const PortalSwitcherModal = lazy(() => import('./components/PortalSwitcherModal').then((m) => ({ default: m.PortalSwitcherModal })));
+const ApprovalsDrawer = lazy(() => import('./components/ApprovalsDrawer').then((m) => ({ default: m.ApprovalsDrawer })));
+const CommandPalette = lazy(() => import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })));
+const SuperAdminPortal = lazy(() => import('./superAdmin/SuperAdminPortal').then((m) => ({ default: m.SuperAdminPortal })));
+const GovAuthorityPortal = lazy(() => import('./govAuthority/GovAuthorityPortal').then((m) => ({ default: m.GovAuthorityPortal })));
+const MainContractorPortal = lazy(() => import('./mainContractor/MainContractorPortal').then((m) => ({ default: m.MainContractorPortal })));
+const SubcontractorPortal = lazy(() => import('./subcontractor/SubcontractorPortal').then((m) => ({ default: m.SubcontractorPortal })));
+const RegionalManagerPortal = lazy(() => import('./regionalManager/RegionalManagerPortal').then((m) => ({ default: m.RegionalManagerPortal })));
+const DistrictManagerPortal = lazy(() => import('./districtManager/DistrictManagerPortal').then((m) => ({ default: m.DistrictManagerPortal })));
+const SchoolManagementPortal = lazy(() => import('./schoolPortal/SchoolManagementPortal').then((m) => ({ default: m.SchoolManagementPortal })));
+const WarehouseManagementPortal = lazy(() => import('./warehousePortal/WarehouseManagementPortal').then((m) => ({ default: m.WarehouseManagementPortal })));
+const FieldEngineerPortal = lazy(() => import('./fieldEngineer/FieldEngineerPortal').then((m) => ({ default: m.FieldEngineerPortal })));
+const FleetRoutePortal = lazy(() => import('./fleetPortal/FleetRoutePortal').then((m) => ({ default: m.FleetRoutePortal })));
+
+const WorkspaceFallback: React.FC = () => (
+  <div className="w-full min-h-[260px] rounded-[26px] lg-glass flex items-center justify-center p-8">
+    <div className="flex items-center gap-3 text-sm text-[#e7e0d6]">
+      <span className="w-4 h-4 rounded-full border-2 border-[#f6d48f] border-t-transparent animate-spin" />
+      <span>Loading workspace...</span>
+    </div>
+  </div>
+);
 
 export default function App() {
   const [portals, setPortals] = useState<Portal[]>(() => {
@@ -34,45 +49,29 @@ export default function App() {
       const saved = localStorage.getItem('omnicenter_portals');
       if (saved) {
         let parsed: Portal[] = JSON.parse(saved);
-        if (!parsed.some((p) => p.id === 'field-engineer')) {
-          const fe = INITIAL_PORTALS.find((p) => p.id === 'field-engineer');
-          if (fe) parsed = [fe, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'warehouse-portal')) {
-          const wm = INITIAL_PORTALS.find((p) => p.id === 'warehouse-portal');
-          if (wm) parsed = [wm, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'school-portal')) {
-          const sm = INITIAL_PORTALS.find((p) => p.id === 'school-portal');
-          if (sm) parsed = [sm, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'district-manager')) {
-          const dm = INITIAL_PORTALS.find((p) => p.id === 'district-manager');
-          if (dm) parsed = [dm, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'regional-manager')) {
-          const rm = INITIAL_PORTALS.find((p) => p.id === 'regional-manager');
-          if (rm) parsed = [rm, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'subcontractor')) {
-          const sc = INITIAL_PORTALS.find((p) => p.id === 'subcontractor');
-          if (sc) parsed = [sc, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'main-contractor')) {
-          const mc = INITIAL_PORTALS.find((p) => p.id === 'main-contractor');
-          if (mc) parsed = [mc, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'gov-authority')) {
-          const ga = INITIAL_PORTALS.find((p) => p.id === 'gov-authority');
-          if (ga) parsed = [ga, ...parsed];
-        }
-        if (!parsed.some((p) => p.id === 'super-admin')) {
-          const sa = INITIAL_PORTALS.find((p) => p.id === 'super-admin');
-          if (sa) parsed = [sa, ...parsed];
+        const deprecatedIds = new Set(['eoc', 'hct', 'cft', 'crm']);
+        parsed = parsed.filter((p) => !deprecatedIds.has(p.id));
+        const requiredIds = [
+          'fleet-portal',
+          'field-engineer',
+          'warehouse-portal',
+          'school-portal',
+          'district-manager',
+          'regional-manager',
+          'subcontractor',
+          'main-contractor',
+          'gov-authority',
+          'super-admin',
+        ];
+        for (const id of requiredIds) {
+          if (!parsed.some((p) => p.id === id)) {
+            const match = INITIAL_PORTALS.find((p) => p.id === id);
+            if (match) parsed = [match, ...parsed];
+          }
         }
         return parsed;
       }
-    } catch (e) {
+    } catch {
       // Fallback
     }
     return INITIAL_PORTALS;
@@ -89,8 +88,13 @@ export default function App() {
   const [approvals, setApprovals] = useState<ApprovalItem[]>(() => {
     try {
       const saved = localStorage.getItem('omnicenter_approvals');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
+      if (saved) {
+        const parsed: ApprovalItem[] = JSON.parse(saved);
+        const existingIds = new Set(parsed.map((item) => item.id));
+        const missingDefaults = INITIAL_APPROVALS.filter((item) => !existingIds.has(item.id));
+        return missingDefaults.length > 0 ? [...missingDefaults, ...parsed] : parsed;
+      }
+    } catch {
       // Fallback
     }
     return INITIAL_APPROVALS;
@@ -99,23 +103,27 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(INITIAL_AUDIT_LOGS);
   const [currentRole, setCurrentRole] = useState<UserRole>(INITIAL_ROLES[0]);
 
-  // Modal visibility states
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isSwitcherModalOpen, setIsSwitcherModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isApprovalsDrawerOpen, setIsApprovalsDrawerOpen] = useState(false);
   const [addModulePortal, setAddModulePortal] = useState<Portal | null>(null);
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
-  // Reset scroll to top on portal navigation
+  useEffect(() => {
+    const handleQuota = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
+  }, []);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [currentPortal]);
 
-  // Persistence
   useEffect(() => {
     try {
       localStorage.setItem('omnicenter_portals', JSON.stringify(portals));
-    } catch (e) {
+    } catch {
       // Ignore quota error
     }
   }, [portals]);
@@ -123,29 +131,27 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem('omnicenter_approvals', JSON.stringify(approvals));
-    } catch (e) {
+    } catch {
       // Ignore quota error
     }
   }, [approvals]);
 
-  // Handlers
   const handlePortalCreated = (newPortal: Portal, updatedPortals: Portal[]) => {
     setPortals(updatedPortals);
     setCurrentPortal(newPortal);
     setActiveModuleId('all');
 
-    // Add log
     const newLog: AuditLog = {
       id: `log-${Date.now()}`,
       portalId: newPortal.id,
       portalName: newPortal.name,
       timestamp: 'Just now',
-      actor: currentRole.name,
+      actor: authUser ? authUser.name : currentRole.name,
       action: `Registered and centerline initialized new portal [${newPortal.code}]`,
       module: newPortal.modules[0]?.name || 'Core Operations',
       status: 'success',
     };
-    setAuditLogs([newLog, ...auditLogs]);
+    setAuditLogs((prev) => [newLog, ...prev]);
   };
 
   const handleModulesUpdated = (updatedPortals: Portal[]) => {
@@ -157,6 +163,7 @@ export default function App() {
   };
 
   const handleSelectPortalAndModule = (portal: Portal, module?: PortalModule) => {
+    if (authUser && !canUserAccessPortal(authUser, portal.id)) return;
     setCurrentPortal(portal);
     setActiveModuleId(module ? module.id : 'all');
   };
@@ -174,54 +181,108 @@ export default function App() {
     setAuthUser(null);
     setCurrentPortal(null);
     setActiveModuleId(undefined);
+    setIsApprovalsDrawerOpen(false);
+    setIsSwitcherModalOpen(false);
+    setIsRegisterModalOpen(false);
   };
 
   if (!authUser) {
     return <UnifiedLoginGate onAuthenticated={handleAuthenticated} />;
   }
 
-  const accessiblePortals = portals.filter((p) => canUserAccessPortal(authUser, p.id));
+  const canManagePortals = canManagePlatformPortals(authUser);
+  const accessiblePortals = filterAccessiblePortals(authUser, portals);
+  const accessibleApprovals = filterAccessibleApprovals(authUser, approvals);
+  const accessibleAuditLogs = filterAccessibleAuditLogs(authUser, auditLogs);
+
+  const handleScopedApprovalsUpdate = (updatedVisible: ApprovalItem[]) => {
+    const byId = new Map(updatedVisible.map((item) => [item.id, item]));
+    setApprovals((prev) => prev.map((item) => byId.get(item.id) ?? item));
+  };
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
-      {/* Centralized Global Header */}
-      <Header
-        portals={accessiblePortals}
-        currentPortal={currentPortal}
-        onSelectPortal={(p) => {
-          setCurrentPortal(p);
-          setActiveModuleId('all');
-        }}
-        onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
-        onOpenSwitcherModal={() => setIsSwitcherModalOpen(true)}
-        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        onToggleApprovals={() => setIsApprovalsDrawerOpen(!isApprovalsDrawerOpen)}
-        pendingApprovals={approvals}
-        currentUserRole={currentRole}
-        allRoles={INITIAL_ROLES}
-        onSelectRole={setCurrentRole}
-        isHubView={currentPortal === null}
-        onGoToHub={() => {
-          setCurrentPortal(null);
-          setActiveModuleId(undefined);
-        }}
-        authUser={authUser}
-        onSignOut={handleSignOut}
+    <div className="relative min-h-[100dvh] w-full bg-[#090807] text-[#fdfbf7] flex flex-col font-sans selection:bg-[#f6d48f] selection:text-[#090807] overflow-x-clip">
+      {/* Ambient Spatial Bokeh Architectural Backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center scale-110 blur-[26px] brightness-[0.64] saturate-[1.15]"
+        style={{ backgroundImage: `url("${HERO_PLATE_URL}")` }}
+      />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none lg-stage-vignette"
       />
 
-      {/* Main Workspace Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
+
+      {/* Centralized Floating Spatial Glass Header */}
+      <Suspense fallback={null}>
+        <Header
+          portals={accessiblePortals}
+          currentPortal={currentPortal}
+          onSelectPortal={(p) => {
+            if (!p || canUserAccessPortal(authUser, p.id)) {
+              setCurrentPortal(p);
+              setActiveModuleId('all');
+            }
+          }}
+          onOpenRegisterModal={() => {
+            if (canManagePortals) setIsRegisterModalOpen(true);
+          }}
+          onOpenSwitcherModal={() => setIsSwitcherModalOpen(true)}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onToggleApprovals={() => setIsApprovalsDrawerOpen(!isApprovalsDrawerOpen)}
+          pendingApprovals={accessibleApprovals}
+          currentUserRole={currentRole}
+          allRoles={canManagePortals ? INITIAL_ROLES : []}
+          onSelectRole={setCurrentRole}
+          isHubView={currentPortal === null}
+          onGoToHub={() => {
+            setCurrentPortal(null);
+            setActiveModuleId(undefined);
+          }}
+          authUser={authUser}
+          onSignOut={handleSignOut}
+          canManagePortals={canManagePortals}
+        />
+      </Suspense>
+
+      {/* Edge-to-Edge Responsive Workspace Body */}
+      <main className="relative z-10 flex-1 w-full px-3 sm:px-5 lg:px-7 xl:px-8 pt-[78px] sm:pt-[90px] pb-8">
+        <Suspense fallback={<WorkspaceFallback />}>
         {currentPortal === null ? (
           <PortalHubView
             portals={accessiblePortals}
             onSelectPortal={(p) => {
-              setCurrentPortal(p);
-              setActiveModuleId('all');
+              if (canUserAccessPortal(authUser, p.id)) {
+                setCurrentPortal(p);
+                setActiveModuleId('all');
+              }
             }}
-            onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
-            pendingApprovals={approvals}
-            auditLogs={auditLogs}
-            onQuickAddModule={(p) => setAddModulePortal(p)}
+            onOpenRegisterModal={() => {
+              if (canManagePortals) setIsRegisterModalOpen(true);
+            }}
+            pendingApprovals={accessibleApprovals}
+            auditLogs={accessibleAuditLogs}
+            onQuickAddModule={(p) => {
+              if (canManagePortals) setAddModulePortal(p);
+            }}
+            canManagePortals={canManagePortals}
           />
         ) : currentPortal.id === 'super-admin' ? (
           <SuperAdminPortal
@@ -295,6 +356,14 @@ export default function App() {
               setActiveModuleId(undefined);
             }}
           />
+        ) : currentPortal.id === 'fleet-portal' ? (
+          <FleetRoutePortal
+            onSignOut={handleSignOut}
+            onBackToHub={() => {
+              setCurrentPortal(null);
+              setActiveModuleId(undefined);
+            }}
+          />
         ) : (
           <PortalDetailView
             portal={currentPortal}
@@ -303,94 +372,114 @@ export default function App() {
               setCurrentPortal(null);
               setActiveModuleId(undefined);
             }}
-            onOpenAddModule={() => setAddModulePortal(currentPortal)}
+            onOpenAddModule={() => {
+              if (canManagePortals) setAddModulePortal(currentPortal);
+            }}
             onOpenSwitcher={() => setIsSwitcherModalOpen(true)}
-            approvals={approvals}
+            approvals={accessibleApprovals}
             initialActiveModuleId={activeModuleId}
           />
         )}
+        </Suspense>
       </main>
 
-      {/* Enterprise Global Footer */}
-      <footer className="w-full border-t border-slate-800/80 bg-slate-900/60 text-slate-400 py-6 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white">
-              <Layers className="w-3 h-3" />
+      {/* Floating Spatial Liquid-Glass Footer */}
+      <footer className="relative z-10 w-full px-3 sm:px-5 lg:px-7 xl:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="w-full rounded-[24px] lg-glass px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-white/75">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-full lg-tool flex items-center justify-center text-[#fff1d0]">
+              <Layers className="w-3.5 h-3.5" />
             </div>
-            <span className="font-bold text-slate-200">OmniCenter Suite</span>
-            <span className="text-slate-600">|</span>
-            <span>Single Web App Centralized Enterprise Dashboard</span>
+            <span className="font-semibold text-white">OmniCenter Suite</span>
+            <span className="hidden md:inline text-white/35">·</span>
+            <span className="hidden md:inline text-white/70">Single Web App Centralized Enterprise Dashboard</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-slate-500">
-            <span>Centerline Architecture v3.4</span>
-            <span>•</span>
-            <span className="flex items-center gap-1 text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              All Portals Synchronized
-            </span>
-            <span>•</span>
-            <button
-              onClick={() => setIsRegisterModalOpen(true)}
-              className="text-blue-400 hover:text-blue-300 font-medium"
-            >
-              + Register New Portal
-            </button>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-[11px]">
+            <span className="text-white/75">Centerline Operations</span>
+            <span className="text-white/35">·</span>
+            <span className="text-[#fff1d0] font-medium">All Portals Synchronized</span>
+            {canManagePortals && (
+              <>
+                <span className="text-white/35">·</span>
+                <button
+                  onClick={() => setIsRegisterModalOpen(true)}
+                  className="text-white hover:text-[#f6d48f] font-semibold transition-colors"
+                >
+                  Register New Portal
+                </button>
+              </>
+            )}
           </div>
         </div>
       </footer>
 
-      {/* Modals & Drawers */}
-      <RegisterPortalModal
-        isOpen={isRegisterModalOpen}
-        onClose={() => setIsRegisterModalOpen(false)}
-        existingPortals={portals}
-        onPortalCreated={handlePortalCreated}
-      />
+      {/* Modals & Drawers (loaded on demand) */}
+      <Suspense fallback={null}>
+        {canManagePortals && isRegisterModalOpen && (
+          <RegisterPortalModal
+            isOpen={isRegisterModalOpen}
+            onClose={() => setIsRegisterModalOpen(false)}
+            existingPortals={portals}
+            onPortalCreated={handlePortalCreated}
+          />
+        )}
 
-      {addModulePortal && (
-        <AddModuleModal
-          isOpen={!!addModulePortal}
-          onClose={() => setAddModulePortal(null)}
-          portal={addModulePortal}
-          allPortals={portals}
-          onModuleAdded={handleModulesUpdated}
-        />
-      )}
+        {canManagePortals && addModulePortal && (
+          <AddModuleModal
+            isOpen={!!addModulePortal}
+            onClose={() => setAddModulePortal(null)}
+            portal={addModulePortal}
+            allPortals={portals}
+            onModuleAdded={handleModulesUpdated}
+          />
+        )}
 
-      <PortalSwitcherModal
-        isOpen={isSwitcherModalOpen}
-        onClose={() => setIsSwitcherModalOpen(false)}
-        portals={accessiblePortals}
-        currentPortal={currentPortal}
-        onSelectPortal={(p) => {
-          setCurrentPortal(p);
-          setActiveModuleId('all');
-        }}
-        onOpenRegisterModal={() => {
-          setIsSwitcherModalOpen(false);
-          setIsRegisterModalOpen(true);
-        }}
-        onGoToHub={() => {
-          setCurrentPortal(null);
-          setActiveModuleId(undefined);
-        }}
-      />
+        {isSwitcherModalOpen && (
+          <PortalSwitcherModal
+            isOpen={isSwitcherModalOpen}
+            onClose={() => setIsSwitcherModalOpen(false)}
+            portals={accessiblePortals}
+            currentPortal={currentPortal}
+            onSelectPortal={(p) => {
+              if (!p || canUserAccessPortal(authUser, p.id)) {
+                setCurrentPortal(p);
+                setActiveModuleId('all');
+              }
+            }}
+            onOpenRegisterModal={() => {
+              if (canManagePortals) {
+                setIsSwitcherModalOpen(false);
+                setIsRegisterModalOpen(true);
+              }
+            }}
+            onGoToHub={() => {
+              setCurrentPortal(null);
+              setActiveModuleId(undefined);
+            }}
+            canManagePortals={canManagePortals}
+          />
+        )}
 
-      <ApprovalsDrawer
-        isOpen={isApprovalsDrawerOpen}
-        onClose={() => setIsApprovalsDrawerOpen(false)}
-        approvals={approvals}
-        onUpdateApprovals={setApprovals}
-      />
+        {isApprovalsDrawerOpen && (
+          <ApprovalsDrawer
+            isOpen={isApprovalsDrawerOpen}
+            onClose={() => setIsApprovalsDrawerOpen(false)}
+            approvals={accessibleApprovals}
+            onUpdateApprovals={handleScopedApprovalsUpdate}
+            scopeLabel={canManagePortals ? 'All Enterprise Portals' : authUser.title}
+          />
+        )}
 
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        portals={accessiblePortals}
-        onSelectPortalAndModule={handleSelectPortalAndModule}
-      />
+        {isCommandPaletteOpen && (
+          <CommandPalette
+            isOpen={isCommandPaletteOpen}
+            onClose={() => setIsCommandPaletteOpen(false)}
+            portals={accessiblePortals}
+            onSelectPortalAndModule={handleSelectPortalAndModule}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

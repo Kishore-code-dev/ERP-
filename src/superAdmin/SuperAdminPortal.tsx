@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ShieldAlert, Lock } from 'lucide-react';
-import {
+import type {
   ContractorProfile,
   Department,
   Designation,
@@ -60,60 +59,17 @@ import { canDeactivateZone } from './zoneLogic';
 import { canDeactivateRegionalOffice } from './regionalOfficeLogic';
 import { SuperAdminSidebar } from './SuperAdminSidebar';
 import { DashboardView } from './views/DashboardView';
-import { UserManagementView } from './views/UserManagementView';
-import { RolePermissionView } from './views/RolePermissionView';
-import { OrganisationView } from './views/OrganisationView';
-import { DepartmentMasterView } from './views/DepartmentMasterView';
-import { DesignationMasterView } from './views/DesignationMasterView';
-import { EmployeeMasterView } from './views/EmployeeMasterView';
-import { ZoneMasterView } from './views/ZoneMasterView';
-import { RegionalOfficeMasterView } from './views/RegionalOfficeMasterView';
-import { DistrictMasterView } from './views/DistrictMasterView';
-import { SchoolMasterView } from './views/SchoolMasterView';
-import { UdiseMappingView } from './views/UdiseMappingView';
-import { SchoolGpsMapView } from './views/SchoolGpsMapView';
-import { ContractorSubcontractorView } from './views/ContractorSubcontractorView';
-import { VendorSupplierView } from './views/VendorSupplierView';
-import { OemMasterView } from './views/OemMasterView';
-import { CentralMasterDashboardView } from './views/CentralMasterDashboardView';
 import { generateSchoolDataset } from './masterDistrictSchoolLogic';
-import { MasterDataView } from './views/MasterDataView';
-import { AccessRequestsView } from './views/AccessRequestsView';
-import { SystemMonitoringView } from './views/SystemMonitoringView';
-import { AuditComplianceView } from './views/AuditComplianceView';
-import { EquipmentMasterView } from './views/EquipmentMasterView';
-import { MaterialMasterView } from './views/MaterialMasterView';
-import { BoqBomMasterView } from './views/BoqBomMasterView';
-import { UomMasterView } from './views/UomMasterView';
-import { FinancialYearView } from './views/FinancialYearView';
-import { NotificationConfigView } from './views/NotificationConfigView';
-import { ApprovalMatrixView } from './views/ApprovalMatrixView';
-import { DocumentTemplatesView } from './views/DocumentTemplatesView';
-import { ApplicationSettingsView } from './views/ApplicationSettingsView';
-import { UserProfileView } from './views/UserProfileView';
-import { GlobalSearchView } from './views/GlobalSearchView';
-import { BulkImportExportView } from './views/BulkImportExportView';
-import { CentralAdminDashboardView } from './views/CentralAdminDashboardView';
-import { SurveyManagementSuite } from '../surveyManagement/SurveyManagementSuite';
-import { SurveySectionView } from '../surveyManagement/types';
-import { MultiWarehouseSuite } from '../multiWarehouse/MultiWarehouseSuite';
-import { MwSectionView } from '../multiWarehouse/types';
-import { InstallationMgmtSuite } from '../installationMgmt/InstallationMgmtSuite';
-import { InstallationSectionView } from '../installationMgmt/types';
-import { LogisticsMgmtSuite } from '../logisticsMgmt/LogisticsMgmtSuite';
-import { LogisticsSectionView } from '../logisticsMgmt/types';
-import { CommissioningMgmtSuite } from '../commissioningMgmt/CommissioningMgmtSuite';
-import { CommSectionView } from '../commissioningMgmt/types';
-import { IotMonitoringSuite } from '../iotMonitoring/IotMonitoringSuite';
-import { IotSectionView } from '../iotMonitoring/types';
-import { CmmsMgmtSuite } from '../cmmsMgmt/CmmsMgmtSuite';
-import { CmmsSectionView } from '../cmmsMgmt/types';
-import { WorkforceCommercialSuite } from '../workforceCommercial/WorkforceCommercialSuite';
-import { WfcSectionView } from '../workforceCommercial/types';
-import { ExecutiveMisSuite } from '../executiveMis/ExecutiveMisSuite';
-import { ExecMisSectionView } from '../executiveMis/types';
-import { ApiIntegrationSuite } from '../apiIntegration/ApiIntegrationSuite';
-import { ApiSectionView } from '../apiIntegration/types';
+import type { SurveySectionView } from '../surveyManagement/types';
+import type { MwSectionView } from '../multiWarehouse/types';
+import type { InstallationSectionView } from '../installationMgmt/types';
+import type { LogisticsSectionView } from '../logisticsMgmt/types';
+import type { CommSectionView } from '../commissioningMgmt/types';
+import type { IotSectionView } from '../iotMonitoring/types';
+import type { CmmsSectionView } from '../cmmsMgmt/types';
+import type { WfcSectionView } from '../workforceCommercial/types';
+import type { ExecMisSectionView } from '../executiveMis/types';
+import type { ApiSectionView } from '../apiIntegration/types';
 import {
   SEED_APPROVAL_WORKFLOWS,
   SEED_BOM_RECORDS,
@@ -127,6 +83,60 @@ import {
   SEED_NOTIFICATION_RULES,
   SEED_UOMS,
 } from './masterConfigLogic';
+
+const SharedMaintenanceModule = lazy(() => import('../maintenance/SharedMaintenanceModule').then((m) => ({ default: m.SharedMaintenanceModule })));
+const UserManagementView = lazy(() => import('./views/UserManagementView').then((m) => ({ default: m.UserManagementView })));
+const RolePermissionView = lazy(() => import('./views/RolePermissionView').then((m) => ({ default: m.RolePermissionView })));
+const OrganisationView = lazy(() => import('./views/OrganisationView').then((m) => ({ default: m.OrganisationView })));
+const DepartmentMasterView = lazy(() => import('./views/DepartmentMasterView').then((m) => ({ default: m.DepartmentMasterView })));
+const DesignationMasterView = lazy(() => import('./views/DesignationMasterView').then((m) => ({ default: m.DesignationMasterView })));
+const EmployeeMasterView = lazy(() => import('./views/EmployeeMasterView').then((m) => ({ default: m.EmployeeMasterView })));
+const ZoneMasterView = lazy(() => import('./views/ZoneMasterView').then((m) => ({ default: m.ZoneMasterView })));
+const RegionalOfficeMasterView = lazy(() => import('./views/RegionalOfficeMasterView').then((m) => ({ default: m.RegionalOfficeMasterView })));
+const DistrictMasterView = lazy(() => import('./views/DistrictMasterView').then((m) => ({ default: m.DistrictMasterView })));
+const SchoolMasterView = lazy(() => import('./views/SchoolMasterView').then((m) => ({ default: m.SchoolMasterView })));
+const UdiseMappingView = lazy(() => import('./views/UdiseMappingView').then((m) => ({ default: m.UdiseMappingView })));
+const SchoolGpsMapView = lazy(() => import('./views/SchoolGpsMapView').then((m) => ({ default: m.SchoolGpsMapView })));
+const ContractorSubcontractorView = lazy(() => import('./views/ContractorSubcontractorView').then((m) => ({ default: m.ContractorSubcontractorView })));
+const VendorSupplierView = lazy(() => import('./views/VendorSupplierView').then((m) => ({ default: m.VendorSupplierView })));
+const OemMasterView = lazy(() => import('./views/OemMasterView').then((m) => ({ default: m.OemMasterView })));
+const CentralMasterDashboardView = lazy(() => import('./views/CentralMasterDashboardView').then((m) => ({ default: m.CentralMasterDashboardView })));
+const MasterDataView = lazy(() => import('./views/MasterDataView').then((m) => ({ default: m.MasterDataView })));
+const AccessRequestsView = lazy(() => import('./views/AccessRequestsView').then((m) => ({ default: m.AccessRequestsView })));
+const SystemMonitoringView = lazy(() => import('./views/SystemMonitoringView').then((m) => ({ default: m.SystemMonitoringView })));
+const AuditComplianceView = lazy(() => import('./views/AuditComplianceView').then((m) => ({ default: m.AuditComplianceView })));
+const EquipmentMasterView = lazy(() => import('./views/EquipmentMasterView').then((m) => ({ default: m.EquipmentMasterView })));
+const MaterialMasterView = lazy(() => import('./views/MaterialMasterView').then((m) => ({ default: m.MaterialMasterView })));
+const BoqBomMasterView = lazy(() => import('./views/BoqBomMasterView').then((m) => ({ default: m.BoqBomMasterView })));
+const UomMasterView = lazy(() => import('./views/UomMasterView').then((m) => ({ default: m.UomMasterView })));
+const FinancialYearView = lazy(() => import('./views/FinancialYearView').then((m) => ({ default: m.FinancialYearView })));
+const NotificationConfigView = lazy(() => import('./views/NotificationConfigView').then((m) => ({ default: m.NotificationConfigView })));
+const ApprovalMatrixView = lazy(() => import('./views/ApprovalMatrixView').then((m) => ({ default: m.ApprovalMatrixView })));
+const DocumentTemplatesView = lazy(() => import('./views/DocumentTemplatesView').then((m) => ({ default: m.DocumentTemplatesView })));
+const ApplicationSettingsView = lazy(() => import('./views/ApplicationSettingsView').then((m) => ({ default: m.ApplicationSettingsView })));
+const UserProfileView = lazy(() => import('./views/UserProfileView').then((m) => ({ default: m.UserProfileView })));
+const GlobalSearchView = lazy(() => import('./views/GlobalSearchView').then((m) => ({ default: m.GlobalSearchView })));
+const BulkImportExportView = lazy(() => import('./views/BulkImportExportView').then((m) => ({ default: m.BulkImportExportView })));
+const CentralAdminDashboardView = lazy(() => import('./views/CentralAdminDashboardView').then((m) => ({ default: m.CentralAdminDashboardView })));
+const SurveyManagementSuite = lazy(() => import('../surveyManagement/SurveyManagementSuite').then((m) => ({ default: m.SurveyManagementSuite })));
+const MultiWarehouseSuite = lazy(() => import('../multiWarehouse/MultiWarehouseSuite').then((m) => ({ default: m.MultiWarehouseSuite })));
+const InstallationMgmtSuite = lazy(() => import('../installationMgmt/InstallationMgmtSuite').then((m) => ({ default: m.InstallationMgmtSuite })));
+const LogisticsMgmtSuite = lazy(() => import('../logisticsMgmt/LogisticsMgmtSuite').then((m) => ({ default: m.LogisticsMgmtSuite })));
+const CommissioningMgmtSuite = lazy(() => import('../commissioningMgmt/CommissioningMgmtSuite').then((m) => ({ default: m.CommissioningMgmtSuite })));
+const IotMonitoringSuite = lazy(() => import('../iotMonitoring/IotMonitoringSuite').then((m) => ({ default: m.IotMonitoringSuite })));
+const CmmsMgmtSuite = lazy(() => import('../cmmsMgmt/CmmsMgmtSuite').then((m) => ({ default: m.CmmsMgmtSuite })));
+const WorkforceCommercialSuite = lazy(() => import('../workforceCommercial/WorkforceCommercialSuite').then((m) => ({ default: m.WorkforceCommercialSuite })));
+const ExecutiveMisSuite = lazy(() => import('../executiveMis/ExecutiveMisSuite').then((m) => ({ default: m.ExecutiveMisSuite })));
+const ApiIntegrationSuite = lazy(() => import('../apiIntegration/ApiIntegrationSuite').then((m) => ({ default: m.ApiIntegrationSuite })));
+
+const SectionFallback: React.FC = () => (
+  <div className="w-full min-h-[220px] rounded-[24px] lg-glass flex items-center justify-center p-6">
+    <div className="flex items-center gap-2.5 text-xs text-[#e7e0d6]">
+      <span className="w-4 h-4 rounded-full border-2 border-[#f6d48f] border-t-transparent animate-spin" />
+      <span>Loading module...</span>
+    </div>
+  </div>
+);
 
 const STORAGE_KEY = 'enil_super_admin_state_v1';
 
@@ -2238,43 +2248,36 @@ export const SuperAdminPortal: React.FC<Props> = ({ onBackToHub }) => {
     }));
   };
 
-  const themeClass =
-    state.config.theme === 'enil-emerald'
-      ? 'bg-[#071614] border-emerald-800/60'
-      : state.config.theme === 'enil-slate'
-      ? 'bg-[#1a110e] border-orange-900/50'
-      : 'bg-[#110d20]/60 border-purple-900/40';
-
   const pendingReqCount = state.accessRequests.filter((r) => r.status === 'pending').length;
   const suspendedCount = state.users.filter((u) => u.status === 'suspended').length;
   const pendingUserCount = state.users.filter((u) => u.status === 'pending').length;
 
   return (
-    <div className={`space-y-5 rounded-2xl ${state.config.theme !== 'enil-midnight' ? `p-4 border ${themeClass}` : ''}`}>
+    <div className="space-y-5">
       {/* Portal Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[24px] px-4 sm:px-5 py-3.5">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={onBackToHub}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#e7e0d6] hover:text-white px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/14 transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-slate-700">|</span>
-          <div>
-            <div className="text-sm font-bold text-white flex items-center gap-2">
-              <span>{state.config.appName} — {t.superAdmin}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+          <span className="text-white/20 hidden sm:inline">|</span>
+          <div className="min-w-0">
+            <div className="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+              <span className="truncate">{state.config.appName} — {t.superAdmin}</span>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#f3cd82]/16 text-[#f6d48f] border border-[#f3cd82]/35">
                 SA-00
               </span>
             </div>
-            <div className="text-[10px] text-slate-400">{state.org.name} • {state.config.language.toUpperCase()}</div>
+            <div className="text-[10px] text-[#cdc3b6] truncate">{state.org.name} • {state.config.language.toUpperCase()}</div>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
-          <ShieldAlert className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-[#f3cd82]/12 border border-[#f3cd82]/32 text-[#f6d48f]">
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
           <span>No Business Approval Authority</span>
-          <Lock className="w-3 h-3" />
+          <Lock className="w-3 h-3 shrink-0" />
         </div>
       </div>
 
@@ -2289,6 +2292,7 @@ export const SuperAdminPortal: React.FC<Props> = ({ onBackToHub }) => {
         />
 
         <div className="flex-1 min-w-0">
+          <Suspense fallback={<SectionFallback />}>
           {activeSection === 'dashboard' && (
             <DashboardView state={state} schoolCount={allSchools.length} onNavigate={setActiveSection} />
           )}
@@ -3397,6 +3401,7 @@ export const SuperAdminPortal: React.FC<Props> = ({ onBackToHub }) => {
               actorName={currentAdmin.name}
             />
           )}
+          </Suspense>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { checkStoredUserAccessBlocked } from '../superAdmin/uamLogic';
 
-export type AuthRoleId = 'super-admin' | 'gov-authority' | 'main-contractor' | 'subcontractor' | 'regional-manager' | 'district-manager' | 'school-portal' | 'warehouse-portal' | 'field-engineer' | 'enterprise';
+export type AuthRoleId = 'super-admin' | 'gov-authority' | 'main-contractor' | 'subcontractor' | 'regional-manager' | 'district-manager' | 'school-portal' | 'warehouse-portal' | 'field-engineer' | 'fleet-portal' | 'enterprise';
 
 export interface PortalUserAccount {
   id: string;
@@ -41,6 +41,18 @@ export const PORTAL_ACCOUNTS: PortalUserAccount[] = [
     badge: 'GA-01',
     accent: 'emerald',
     allowedPortals: ['gov-authority'],
+  },
+  {
+    id: 'fl-rep-01',
+    email: 'fleet.mgr@enilsolar.org',
+    password: 'Fleet@2026',
+    name: 'S. Karthikeyan',
+    title: 'Fleet & Route Controller',
+    roleId: 'fleet-portal',
+    portalId: 'fleet-portal',
+    badge: 'FL-01',
+    accent: 'amber',
+    allowedPortals: ['fleet-portal'],
   },
   {
     id: 'mc-rep-01',
@@ -149,6 +161,31 @@ export function authenticatePortalUser(
 
 export function canUserAccessPortal(user: PortalUserAccount, portalId: string): boolean {
   return user.allowedPortals.includes('*') || user.allowedPortals.includes(portalId);
+}
+
+export function canManagePlatformPortals(user: PortalUserAccount | null | undefined): boolean {
+  return Boolean(user && user.allowedPortals.includes('*'));
+}
+
+export function filterAccessiblePortals<T extends { id: string }>(
+  user: PortalUserAccount,
+  portals: T[]
+): T[] {
+  return portals.filter((p) => canUserAccessPortal(user, p.id));
+}
+
+export function filterAccessibleApprovals<T extends { portalId: string }>(
+  user: PortalUserAccount,
+  approvals: T[]
+): T[] {
+  return approvals.filter((a) => canUserAccessPortal(user, a.portalId));
+}
+
+export function filterAccessibleAuditLogs<T extends { portalId: string }>(
+  user: PortalUserAccount,
+  logs: T[]
+): T[] {
+  return logs.filter((l) => canUserAccessPortal(user, l.portalId));
 }
 
 export function loadSavedSession(): PortalUserAccount | null {

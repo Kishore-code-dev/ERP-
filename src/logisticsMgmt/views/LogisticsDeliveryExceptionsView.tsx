@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { LogisticsMgmtState, LogisticsSectionView } from '../types';
 import { computeDeliveryGpsMismatch } from '../logic';
+import { LiveGoogleFleetMap } from '../../fleetPortal/LiveGoogleFleetMap';
 
 interface Props {
   state: LogisticsMgmtState;
@@ -27,13 +28,40 @@ export const LogisticsDeliveryExceptionsView: React.FC<Props> = ({
 }) => {
   const [repInput, setRepInput] = useState('Headmaster / Store In-Charge');
   const [reschedDate, setReschedDate] = useState('2026-12-31');
+  const [activeTripId, setActiveTripId] = useState<string>(() => state.trips[0]?.id || '');
 
   if (view === 'dispatch-tracking') {
+    const selectedTrip = state.trips.find((t) => t.id === activeTripId) || state.trips[0];
+    const selectedVehicle = selectedTrip ? state.vehicles.find((v) => v.id === selectedTrip.vehicleId) : undefined;
+    const selectedDriver = selectedTrip ? state.drivers.find((d) => d.id === selectedTrip.driverId) : undefined;
     return (
       <div className="space-y-4">
-        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
-          Vehicle GPS API Configuration: live tracking integration is outside the current UI scope. Positions and timestamps shown below are simulated mock updates.
-        </div>
+        {state.trips.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {state.trips.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTripId(t.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                  selectedTrip?.id === t.id
+                    ? 'bg-[#f3cd82]/20 border-[#f6d48f]/50 text-[#f6d48f]'
+                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+                }`}
+              >
+                {t.tripRef} ({t.status})
+              </button>
+            ))}
+          </div>
+        )}
+        {selectedTrip && (
+          <LiveGoogleFleetMap
+            trip={selectedTrip}
+            vehicle={selectedVehicle}
+            driver={selectedDriver}
+            compact
+          />
+        )}
         <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">

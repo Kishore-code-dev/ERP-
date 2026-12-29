@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
+import { ModuleScrollStrip } from '../components/ModuleScrollStrip';
 import {
   Wrench,
   LayoutDashboard,
@@ -22,6 +23,7 @@ import {
   Printer,
   Lock,
   Plus,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   GovApprovalRecord,
@@ -39,6 +41,7 @@ import {
   loadGovPermissions,
 } from './logic';
 import { GovLoginScreen } from './GovLoginScreen';
+import { GovProofDossierView } from './GovProofDossierView';
 
 const GOV_SESSION_KEY = 'enil_gov_logged_in_v1';
 
@@ -245,6 +248,7 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
 
   const navItems: { id: GovSection; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'proof-dossier', label: 'Gov Proof Dossier', icon: <ShieldCheck className="w-4 h-4" /> },
     { id: 'projects', label: 'Project Monitoring', icon: <FolderKanban className="w-4 h-4" /> },
     { id: 'schools', label: 'School Management', icon: <School className="w-4 h-4" /> },
     { id: 'inspections', label: 'Inspection Management', icon: <ClipboardCheck className="w-4 h-4" />, badge: pendingInspections },
@@ -266,20 +270,27 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
   return (
     <div className="space-y-4">
       {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-950/30 border border-emerald-500/30 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-3">
-          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[24px] px-4 sm:px-5 py-3.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onBackToHub}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#e7e0d6] hover:text-white px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/14 transition-colors shrink-0"
+          >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-emerald-800">|</span>
-          <div className="flex items-center gap-2">
-            <Landmark className="w-4 h-4 text-emerald-400" />
-            <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
-                <span>Government Authority Portal</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">GA-01</span>
+          <span className="text-white/20 hidden sm:inline">|</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[#f3cd82]/14 border border-[#f3cd82]/32 flex items-center justify-center shrink-0">
+              <Landmark className="w-4 h-4 text-[#f6d48f]" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                <span className="truncate">Government Authority Portal</span>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#f3cd82]/16 text-[#f6d48f] border border-[#f3cd82]/35">
+                  GA-01
+                </span>
               </div>
-              <div className="text-[10px] text-emerald-200/80">
+              <div className="text-[10px] text-[#cdc3b6] truncate">
                 {state.official.name} • {state.official.designation} • Scope: {perms.additional.accessOutOfScopeProjects ? 'All Zones (Admin Grant)' : perms.assignedDistricts.join(', ')}
               </div>
             </div>
@@ -287,94 +298,107 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
         </div>
         <button
           onClick={handleLogout}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 font-semibold"
+          className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white border border-white/18 inline-flex items-center gap-1.5 font-semibold transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" /> Sign Out
         </button>
       </div>
 
       {feedback && (
-        <div className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
+        <div className={`p-3 rounded-2xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
           {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
           <span>{feedback.text}</span>
         </div>
       )}
 
       <div className="flex flex-col lg:flex-row gap-5">
-        {/* Sidebar */}
-        <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 h-fit lg:sticky lg:top-20">
-          <div className="px-3 py-2 mb-2 border-b border-slate-800">
-            <div className="text-[11px] font-extrabold tracking-widest text-emerald-400">GOV AUTHORITY</div>
-            <div className="text-[10px] text-slate-400">Perms managed by Super Admin</div>
+        {/* Sidebar / Horizontal Pill Strip */}
+        <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 h-fit lg:sticky lg:top-24">
+          <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 mb-2 border-b border-white/14 flex items-center justify-between lg:block">
+            <div className="text-[11px] font-extrabold tracking-widest text-[#f6d48f]">GOV AUTHORITY</div>
+            <div className="text-[10px] text-[#cdc3b6]">Perms managed by Super Admin</div>
           </div>
-          <nav aria-label="Government Authority Sidebar" className="space-y-1">
+          <ModuleScrollStrip
+            ariaLabel="Government Authority Sidebar"
+            navClassName="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-0.5 overflow-x-auto lg:overflow-x-visible lg:max-h-[70vh] lg:overflow-y-auto lg:pr-1"
+          >
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setSection(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  section === item.id ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-full lg:rounded-xl text-[11px] whitespace-nowrap transition-all ${
+                  section === item.id
+                    ? 'lg-primary-btn font-semibold'
+                    : 'text-[#dfd7ce] font-medium bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
                 }`}
               >
-                <span className="flex items-center gap-2.5">{item.icon}<span>{item.label}</span></span>
+                <span className="flex items-center gap-2 truncate">{item.icon}<span className="truncate">{item.label}</span></span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${section === item.id ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-300'}`}>
+                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold ${section === item.id ? 'bg-black/15 text-[#1b1409]' : 'bg-[#f3cd82]/20 text-[#f6d48f]'}`}>
                     {item.badge}
                   </span>
                 )}
               </button>
             ))}
-          </nav>
-          <div className="mt-3 pt-3 border-t border-slate-800 px-2 text-[10px] text-slate-400 space-y-1">
-            <div className="flex items-center gap-1"><Lock className="w-3 h-3 text-emerald-400" /> Internal Costs: <strong className={perms.additional.viewInternalCosts ? 'text-amber-300' : 'text-slate-500'}>{perms.additional.viewInternalCosts ? 'Visible' : 'Hidden'}</strong></div>
-            <div>Access Type: <strong className="text-slate-200 capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
+          </ModuleScrollStrip>
+          <div className="hidden lg:block mt-3 pt-3 border-t border-white/14 px-2 text-[10px] text-[#cdc3b6] space-y-1">
+            <div className="flex items-center gap-1"><Lock className="w-3 h-3 text-[#f6d48f]" /> Internal Costs: <strong className={perms.additional.viewInternalCosts ? 'text-[#f6d48f]' : 'text-[#9e9486]'}>{perms.additional.viewInternalCosts ? 'Visible' : 'Hidden'}</strong></div>
+            <div>Access Type: <strong className="text-white capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
           </div>
         </aside>
 
         {/* Main Content */}
         <div className="flex-1 min-w-0 space-y-5">
+          {section === 'proof-dossier' && (
+            <GovProofDossierView
+              projects={visibleProjects}
+              official={state.official}
+              perms={perms}
+              onNotify={showMsg}
+            />
+          )}
           {section === 'dashboard' && (
             <div className="space-y-5">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Assigned Schools</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Assigned Schools</div>
                   <div className="text-2xl font-bold font-mono text-white mt-1">{visibleProjects.length}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Solar Projects</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Solar Projects</div>
                   <div className="text-2xl font-bold font-mono text-white mt-1">{visibleProjects.length}</div>
-                  <div className="text-[10px] text-slate-400">{inProgressCount} in progress • {completedCount} completed</div>
+                  <div className="text-[10px] text-[#b9ae9e]">{inProgressCount} in progress • {completedCount} completed</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Pending Inspections</div>
-                  <div className="text-2xl font-bold font-mono text-amber-400 mt-1">{pendingInspections}</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Pending Inspections</div>
+                  <div className="text-2xl font-bold font-mono text-[#f6d48f] mt-1">{pendingInspections}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Approvals Waiting</div>
-                  <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">{pendingHandovers + pendingAcceptances}</div>
-                  <div className="text-[10px] text-slate-400">{pendingHandovers} handover • {pendingAcceptances} acceptance</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Approvals Waiting</div>
+                  <div className="text-2xl font-bold font-mono text-[#8ec6ff] mt-1">{pendingHandovers + pendingAcceptances}</div>
+                  <div className="text-[10px] text-[#b9ae9e]">{pendingHandovers} handover • {pendingAcceptances} acceptance</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                <div className="p-5 rounded-[24px] lg-glass space-y-3">
                   <h3 className="text-sm font-bold text-white">District-wise Project Progress</h3>
                   {visibleProjects.map((p) => (
                     <div key={p.id} className="space-y-1 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-200">{p.district} — {p.schoolName}</span>
-                        <span className="font-mono text-emerald-400">{p.progressPct}%</span>
+                        <span className="text-[#ebe5dc]">{p.district} — {p.schoolName}</span>
+                        <span className="font-mono text-[#f6d48f]">{p.progressPct}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-                        <div className={`h-full rounded-full ${p.installationStatus === 'Delayed' ? 'bg-rose-500' : 'bg-emerald-500'}`} style={{ width: `${p.progressPct}%` }} />
+                      <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div className={`h-full rounded-full ${p.installationStatus === 'Delayed' ? 'bg-rose-500' : 'bg-[#f3cd82]'}`} style={{ width: `${p.progressPct}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                <div className="p-5 rounded-[24px] lg-glass space-y-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-400" /> Critical Alerts & Delayed Projects ({delayedCount})
+                    <AlertTriangle className="w-4 h-4 text-[#ff9b82]" /> Critical Alerts & Delayed Projects ({delayedCount})
                   </h3>
                   {visibleProjects.filter((p) => p.installationStatus === 'Delayed').map((p) => (
                     <div key={p.id} className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs">

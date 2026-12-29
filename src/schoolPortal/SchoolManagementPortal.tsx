@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
+import { ModuleScrollStrip } from '../components/ModuleScrollStrip';
 import {
   LayoutDashboard,
   School,
@@ -306,31 +307,41 @@ export const SchoolManagementPortal: React.FC<Props> = ({ onBackToHub, onSignOut
   return (
     <div className="space-y-4">
       {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-teal-950/30 border border-teal-500/30 rounded-xl px-4 py-3">
-        <div className="flex items-center gap-3">
-          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[24px] px-4 sm:px-5 py-3.5">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            onClick={onBackToHub}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#e7e0d6] hover:text-white px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/14 transition-colors shrink-0"
+          >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-teal-800">|</span>
-          <div className="flex items-center gap-2">
-            <School className="w-4 h-4 text-teal-400" />
-            <div>
-              <div className="text-sm font-bold text-white flex items-center gap-2">
-                <span>School Management Portal</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300">SM-01</span>
+          <span className="text-white/20 hidden sm:inline">|</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-[#f3cd82]/14 border border-[#f3cd82]/32 flex items-center justify-center shrink-0">
+              <School className="w-4 h-4 text-[#f6d48f]" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                <span className="truncate">School Management Portal</span>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#f3cd82]/16 text-[#f6d48f] border border-[#f3cd82]/35">
+                  SM-01
+                </span>
               </div>
-              <div className="text-[10px] text-teal-200/80">
+              <div className="text-[10px] text-[#cdc3b6] truncate">
                 School: {state.school.schoolName || perms.assignedSchool || 'Not configured yet'}
               </div>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-slate-900/70 border border-slate-700 text-slate-300">
-            <Lock className="w-3 h-3 text-teal-400" /> School isolated • No default data
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/14 text-[#dfd7ce]">
+            <Lock className="w-3 h-3 text-[#f6d48f]" /> School isolated • No default data
           </span>
           {onSignOut && (
-            <button onClick={onSignOut} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 font-semibold">
+            <button
+              onClick={onSignOut}
+              className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white border border-white/18 inline-flex items-center gap-1.5 font-semibold transition-colors"
+            >
               <LogOut className="w-3.5 h-3.5" /> Sign Out
             </button>
           )}
@@ -338,35 +349,40 @@ export const SchoolManagementPortal: React.FC<Props> = ({ onBackToHub, onSignOut
       </div>
 
       {feedback && (
-        <div className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
+        <div className={`p-3 rounded-2xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
           {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
           <span>{feedback.text}</span>
         </div>
       )}
 
       <div className="flex flex-col lg:flex-row gap-5">
-        {/* Sidebar */}
-        <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 h-fit lg:sticky lg:top-20">
-          <div className="px-3 py-2 mb-2 border-b border-slate-800">
-            <div className="text-[11px] font-extrabold tracking-widest text-teal-400">SCHOOL PORTAL</div>
-            <div className="text-[10px] text-slate-400">14 Modules • Live RBAC</div>
+        {/* Sidebar / Horizontal Pill Strip */}
+        <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 h-fit lg:sticky lg:top-24">
+          <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 mb-2 border-b border-white/14 flex items-center justify-between lg:block">
+            <div className="text-[11px] font-extrabold tracking-widest text-[#f6d48f]">SCHOOL PORTAL</div>
+            <div className="text-[10px] text-[#cdc3b6]">14 Modules · Live RBAC</div>
           </div>
-          <nav aria-label="School Portal Sidebar" className="space-y-0.5 max-h-[65vh] overflow-y-auto pr-1">
+          <ModuleScrollStrip
+            ariaLabel="School Portal Sidebar"
+            navClassName="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-0.5 overflow-x-auto lg:overflow-x-visible lg:max-h-[70vh] lg:overflow-y-auto lg:pr-1"
+          >
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setSection(item.id)}
-                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                  section === item.id ? 'bg-teal-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-full lg:rounded-xl text-[11px] whitespace-nowrap transition-all ${
+                  section === item.id
+                    ? 'lg-primary-btn font-semibold'
+                    : 'text-[#dfd7ce] font-medium bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2 truncate">{item.icon}<span className="truncate">{item.label}</span></span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="px-1.5 rounded-full text-[9px] font-bold bg-teal-500/20 text-teal-200">{item.badge}</span>
+                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold ${section === item.id ? 'bg-black/15 text-[#1b1409]' : 'bg-[#f3cd82]/20 text-[#f6d48f]'}`}>{item.badge}</span>
                 )}
               </button>
             ))}
-          </nav>
+          </ModuleScrollStrip>
         </aside>
 
         {/* Main Content */}
@@ -374,25 +390,25 @@ export const SchoolManagementPortal: React.FC<Props> = ({ onBackToHub, onSignOut
           {section === 'dashboard' && (
             <div className="space-y-5">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Installed Capacity</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Installed Capacity</div>
                   <div className="text-2xl font-bold font-mono text-white mt-1">{state.plant.capacityKw ? `${state.plant.capacityKw} kW` : '—'}</div>
-                  <div className="text-[10px] text-slate-400">{state.plant.plantName || 'No plant recorded'}</div>
+                  <div className="text-[10px] text-[#b9ae9e]">{state.plant.plantName || 'No plant recorded'}</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Energy Today / Total</div>
-                  <div className="text-2xl font-bold font-mono text-slate-400 mt-1">—</div>
-                  <div className="text-[10px] text-slate-500">No IoT meter connected</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Energy Today / Total</div>
+                  <div className="text-2xl font-bold font-mono text-[#cdc3b6] mt-1">—</div>
+                  <div className="text-[10px] text-[#b9ae9e]">No IoT meter connected</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Complaints / Maint.</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Complaints / Maint.</div>
                   <div className="text-2xl font-bold font-mono text-white mt-1">{openComplaints} / {openMaintenance}</div>
-                  <div className="text-[10px] text-slate-400">Open requests</div>
+                  <div className="text-[10px] text-[#b9ae9e]">Open requests</div>
                 </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <div className="text-[10px] uppercase font-semibold text-slate-400">Handover Status</div>
-                  <div className="text-lg font-bold text-slate-300 mt-1">{state.handovers[0]?.schoolStatus || '—'}</div>
-                  <div className="text-[10px] text-slate-400">{state.handovers.length} request(s)</div>
+                <div className="p-4 rounded-[22px] lg-glass">
+                  <div className="text-[10px] uppercase font-semibold tracking-wider text-[#cdc3b6]">Handover Status</div>
+                  <div className="text-lg font-bold text-[#e7e0d6] mt-1">{state.handovers[0]?.schoolStatus || '—'}</div>
+                  <div className="text-[10px] text-[#b9ae9e]">{state.handovers.length} request(s)</div>
                 </div>
               </div>
               <EmptyCard

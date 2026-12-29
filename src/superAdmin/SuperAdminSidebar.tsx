@@ -635,16 +635,16 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
   };
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col h-fit lg:sticky lg:top-20">
-      <div className="px-3 py-2.5 mb-2 border-b border-slate-800 flex items-center justify-between">
+    <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 flex flex-col h-fit lg:sticky lg:top-24">
+      <div className="px-3 py-2.5 mb-2 border-b border-white/14 flex items-center justify-between">
         <div>
-          <div className="text-[11px] font-extrabold tracking-widest text-blue-400">
+          <div className="text-[11px] font-extrabold tracking-widest text-[#f6d48f]">
             SUPER ADMIN
           </div>
-          <div className="text-[10px] text-slate-400">Platform Governance</div>
+          <div className="text-[10px] text-[#cdc3b6]">Platform Governance</div>
         </div>
         <span
-          className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300"
+          className="p-1.5 rounded-xl bg-[#f3cd82]/14 border border-[#f3cd82]/35 text-[#f6d48f]"
           title="Restricted: No Business Approval Authority"
         >
           <Lock className="w-3.5 h-3.5" />
@@ -659,10 +659,10 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
               <button
                 key={group.id}
                 onClick={() => onSelectSection(group.section!)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all ${
                   active
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'lg-primary-btn font-semibold'
+                    : 'text-[#dfd7ce] font-medium hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {group.icon}
@@ -679,10 +679,10 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => toggleGroup(group.id)}
                 aria-expanded={isOpen}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   hasActiveChild
-                    ? 'bg-slate-800/90 text-blue-300'
-                    : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                    ? 'bg-white/12 text-[#f6d48f]'
+                    : 'text-[#dfd7ce] hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -690,29 +690,29 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
                   <span className="truncate">{group.label}</span>
                 </span>
                 {isOpen ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#cdc3b6] shrink-0" />
                 ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#cdc3b6] shrink-0" />
                 )}
               </button>
 
               {isOpen && group.children && (
-                <div className="ml-4 pl-3 border-l border-slate-800 space-y-0.5 py-0.5">
+                <div className="ml-4 pl-3 border-l border-white/14 space-y-0.5 py-0.5">
                   {group.children.map((child) => {
                     const active = activeSection === child.section;
                     return (
                       <button
                         key={child.section}
                         onClick={() => onSelectSection(child.section)}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-[11px] font-medium transition-colors text-left ${
+                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors text-left ${
                           active
-                            ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30 font-semibold'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                            ? 'lg-active-pill font-semibold'
+                            : 'text-[#c8beb0] hover:text-white hover:bg-white/8'
                         }`}
                       >
                         <span className="truncate">{child.label}</span>
                         {typeof child.badge === 'number' && child.badge > 0 && (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#ff9b82]/18 text-[#ffc1b0] border border-[#ff9b82]/35">
                             {child.badge}
                           </span>
                         )}

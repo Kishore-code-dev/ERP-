@@ -64,25 +64,25 @@ export const AddModuleModal: React.FC<AddModuleModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="relative w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
+      <div className="relative w-full max-w-xl rounded-[28px] lg-glass shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="px-6 py-5 border-b border-white/14 flex items-center justify-between bg-white/[0.04]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+            <div className="w-10 h-10 rounded-2xl bg-[#f3cd82]/16 border border-[#f3cd82]/35 flex items-center justify-center text-[#f6d48f]">
               <Cpu className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 Add Module to {portal.name}
               </h2>
-              <p className="text-xs text-slate-400">
-                Portal: <span className="font-mono text-purple-300">{portal.code}</span> ({portal.department})
+              <p className="text-xs text-[#cdc3b6]">
+                Portal: <span className="font-mono text-[#f6d48f]">{portal.code}</span> ({portal.department})
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-full text-[#cdc3b6] hover:text-white hover:bg-white/10 transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -216,17 +216,17 @@ export const AddModuleModal: React.FC<AddModuleModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-white/14 flex items-center justify-between">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition-colors"
+              className="px-4 py-2 rounded-full border border-white/18 bg-white/[0.06] text-[#e7e0d6] hover:bg-white/[0.12] hover:text-white text-xs font-semibold transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-purple-500/20 transition-all"
+              className="lg-primary-btn px-5 py-2 rounded-full text-xs font-bold flex items-center gap-2"
             >
               <span>Add Module</span>
               <ArrowRight className="w-4 h-4" />

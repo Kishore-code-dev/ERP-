@@ -1,5 +1,6 @@
 export type GovSection =
   | 'dashboard'
+  | 'proof-dossier'
   | 'projects'
   | 'schools'
   | 'inspections'

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
+import { ModuleScrollStrip } from '../components/ModuleScrollStrip';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -182,35 +183,40 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
       : 'Unassigned • No default data';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Top Banner */}
-      <div className="p-4 rounded-2xl bg-slate-900/90 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[24px] px-4 sm:px-5 py-3.5">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackToHub}
-            className="text-xs text-slate-300 hover:text-white inline-flex items-center gap-1 pr-3 border-r border-slate-700"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#e7e0d6] hover:text-white px-2.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/14 transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <div className="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
-            <Zap className="w-5 h-5 text-indigo-400" />
+          <span className="text-white/20 hidden sm:inline">|</span>
+          <div className="w-8 h-8 rounded-xl bg-[#f3cd82]/14 border border-[#f3cd82]/32 flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4 text-[#f6d48f]" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-extrabold text-white truncate">Field Engineer Portal</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <h1 className="text-sm font-bold text-white truncate">Field Engineer Portal</h1>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#f3cd82]/16 text-[#f6d48f] border border-[#f3cd82]/35">
                 FE-01
               </span>
             </div>
-            <div className="text-[11px] text-indigo-300/90 truncate">{scopeBadge}</div>
+            <div className="text-[10px] text-[#cdc3b6] truncate">{scopeBadge}</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 inline-flex items-center gap-1.5">
-            <Lock className="w-3 h-3 text-indigo-400" /> Live RBAC • Read-Only IoT
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/14 text-[#dfd7ce]">
+            <Lock className="w-3 h-3 text-[#f6d48f]" /> Live RBAC • Read-Only IoT
           </span>
-          <button type="button" onClick={onSignOut} className={btnGhostCls}>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-xs text-white border border-white/18 inline-flex items-center gap-1.5 font-semibold transition-colors"
+          >
             <LogOut className="w-3.5 h-3.5" /> Sign Out
           </button>
         </div>
@@ -218,7 +224,7 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
 
       {toast && (
         <div
-          className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+          className={`p-3 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
             toast.kind === 'ok'
               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'
               : 'bg-rose-500/15 border-rose-500/30 text-rose-200'
@@ -229,42 +235,44 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <nav
-          aria-label="Field Engineer Portal Sidebar"
-          className="lg:col-span-3 p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1"
-        >
-          <div className="px-2.5 pb-2 mb-1 border-b border-slate-800">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Field Engineer</div>
-            <div className="text-[11px] text-slate-400">16 Modules • Live RBAC</div>
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
+        <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 h-fit lg:sticky lg:top-24">
+          <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 mb-2 border-b border-white/14 flex items-center justify-between lg:block">
+            <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#f6d48f]">Field Engineer</div>
+            <div className="text-[10px] text-[#cdc3b6]">16 Modules · Live RBAC</div>
           </div>
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = section === id;
-            const badge = id === 'notifications' ? alerts.length : 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSection(id)}
-                className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{label}</span>
-                </span>
-                {badge > 0 && (
-                  <span className="text-[10px] px-1.5 rounded bg-rose-500 text-white font-bold">{badge}</span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+          <ModuleScrollStrip
+            ariaLabel="Field Engineer Portal Sidebar"
+            navClassName="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-0.5 overflow-x-auto lg:overflow-x-visible lg:max-h-[70vh] lg:overflow-y-auto lg:pr-1"
+          >
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const active = section === id;
+              const badge = id === 'notifications' ? alerts.length : 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSection(id)}
+                  className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-full lg:rounded-xl text-[11px] whitespace-nowrap transition-all ${
+                    active
+                      ? 'lg-primary-btn font-semibold'
+                      : 'text-[#dfd7ce] font-medium bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </span>
+                  {badge > 0 && (
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${active ? 'bg-black/15 text-[#1b1409]' : 'bg-[#ff9b82]/20 text-[#ffc1b0]'}`}>{badge}</span>
+                  )}
+                </button>
+              );
+            })}
+          </ModuleScrollStrip>
+        </aside>
 
-        <div className="lg:col-span-9 space-y-4">
+        <div className="flex-1 min-w-0 space-y-4">
           {/* 1. DASHBOARD */}
           {section === 'dashboard' && (
             <div className="space-y-4">

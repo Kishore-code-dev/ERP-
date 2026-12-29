@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   MapPin,
   Navigation,
-  Route,
   Truck,
   Users,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import {
   detectTripResourceConflict,
   validateVehicleCapacity,
 } from '../logic';
+import { LiveGoogleFleetMap } from '../../fleetPortal/LiveGoogleFleetMap';
 
 interface Props {
   state: LogisticsMgmtState;
@@ -202,45 +202,36 @@ export const LogisticsOpsPlanningView: React.FC<Props> = ({
 
   // routes-trips
   const selectedVeh = state.vehicles.find((v) => v.id === newVeh) || state.vehicles[0];
+  const primaryTrip = state.trips[0];
+  const primaryVeh = state.vehicles.find((v) => v.id === primaryTrip?.vehicleId);
+  const primaryDrv = state.drivers.find((d) => d.id === primaryTrip?.driverId);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2"><Route className="w-4 h-4 text-emerald-400" /> GIS Route Mapping (Simulated Preview)</h3>
-            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">Routing API: Not Configured (Simulated)</span>
-          </div>
-          <svg viewBox="0 0 420 180" className="w-full h-44 rounded-xl bg-slate-950 border border-slate-800">
-            <path d="M50,40 Q150,20 220,75 T360,130" fill="none" stroke="#10b981" strokeWidth="3" strokeDasharray="6 4" />
-            <circle cx="50" cy="40" r="8" fill="#10b981" />
-            <text x="42" y="68" fill="#d1fae5" fontSize="11">RW-CHN-01 (Origin)</text>
-            <circle cx="220" cy="75" r="7" fill="#38bdf8" />
-            <text x="234" y="68" fill="#e0f2fe" fontSize="11">Stop 1: GHSS Saidapet</text>
-            <circle cx="360" cy="130" r="7" fill="#f59e0b" />
-            <text x="368" y="156" textAnchor="end" fill="#fef3c7" fontSize="11">Stop 2: GHSS Velachery</text>
-          </svg>
-        </div>
-
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2"><Navigation className="w-4 h-4 text-cyan-400" /> Create Guarded Trip</h3>
-          <select value={newWh} onChange={(e) => setNewWh(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
+      {primaryTrip && (
+        <LiveGoogleFleetMap trip={primaryTrip} vehicle={primaryVeh} driver={primaryDrv} compact />
+      )}
+      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2"><Navigation className="w-4 h-4 text-cyan-400" /> Create Guarded Trip</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <select value={newWh} onChange={(e) => setNewWh(e.target.value)} className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
             <option value="RW-CHN-01">RW-CHN-01 — Chennai</option>
             <option value="RW-MDU-02">RW-MDU-02 — Madurai</option>
             <option value="RW-CBE-03">RW-CBE-03 — Coimbatore</option>
-            <option value="RW-VZG-04">RW-VZG-04 — Visakhapatnam</option>
+            <option value="RW-VZG-04">RW-VZG-04 — Tiruchirappalli</option>
           </select>
-          <select value={newVeh} onChange={(e) => setNewVeh(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
+          <select value={newVeh} onChange={(e) => setNewVeh(e.target.value)} className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
             {state.vehicles.map((v) => <option key={v.id} value={v.id}>{v.regNo} (Max {v.maxLoadKg} kg)</option>)}
           </select>
-          <select value={newDrv} onChange={(e) => setNewDrv(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
+          <select value={newDrv} onChange={(e) => setNewDrv(e.target.value)} className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
             {state.drivers.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.status})</option>)}
           </select>
-          <div className="flex gap-2">
-            <input type="number" value={newWeight} onChange={(e) => setNewWeight(Number(e.target.value))} className="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono text-white" />
-            <select value={newPrio} onChange={(e) => setNewPrio(e.target.value as DispatchPriority)} className="px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
-              <option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Normal">Normal</option>
-            </select>
-          </div>
+          <input type="number" value={newWeight} onChange={(e) => setNewWeight(Number(e.target.value))} className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono text-white" />
+          <select value={newPrio} onChange={(e) => setNewPrio(e.target.value as DispatchPriority)} className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white">
+            <option value="Critical">Critical</option><option value="High">High</option><option value="Medium">Medium</option><option value="Normal">Normal</option>
+          </select>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="text-[10px] text-slate-400 flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" /><span>Blocks over-capacity &amp; conflicting active vehicle/driver assignments.</span></div>
           <button
             onClick={() => {
               const cap = validateVehicleCapacity(newWeight, selectedVeh.maxLoadKg);
@@ -250,11 +241,10 @@ export const LogisticsOpsPlanningView: React.FC<Props> = ({
               onCreateTrip(newWh, newVeh, newDrv, newWeight, newPrio);
               onNotify(`Created trip cleanly (${cap.utilizationPct}% load utilized).`);
             }}
-            className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
           >
-            Validate & Create Trip
+            Validate &amp; Create Trip
           </button>
-          <div className="text-[10px] text-slate-400 flex items-start gap-1.5"><MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /><span>Blocks over-capacity & conflicting active vehicle/driver assignments.</span></div>
         </div>
       </div>
     </div>
