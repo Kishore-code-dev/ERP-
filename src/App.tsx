@@ -33,6 +33,7 @@ const SchoolManagementPortal = lazy(() => import('./schoolPortal/SchoolManagemen
 const WarehouseManagementPortal = lazy(() => import('./warehousePortal/WarehouseManagementPortal').then((m) => ({ default: m.WarehouseManagementPortal })));
 const FieldEngineerPortal = lazy(() => import('./fieldEngineer/FieldEngineerPortal').then((m) => ({ default: m.FieldEngineerPortal })));
 const FleetRoutePortal = lazy(() => import('./fleetPortal/FleetRoutePortal').then((m) => ({ default: m.FleetRoutePortal })));
+import { QuickActionFloat } from './components/QuickActionFloat';
 
 const WorkspaceFallback: React.FC = () => (
   <div className="w-full min-h-[260px] rounded-[26px] lg-glass flex items-center justify-center p-8">
@@ -480,6 +481,18 @@ export default function App() {
           />
         )}
       </Suspense>
+
+      <QuickActionFloat
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onToggleApprovals={() => setIsApprovalsDrawerOpen((v) => !v)}
+        onOpenSwitcher={() => setIsSwitcherModalOpen(true)}
+        onGoToHub={() => {
+          setCurrentPortal(null);
+          setActiveModuleId(undefined);
+        }}
+        isHub={currentPortal === null}
+        pendingApprovalsCount={accessibleApprovals.filter((a) => a.status === 'pending').length}
+      />
     </div>
   );
 }
