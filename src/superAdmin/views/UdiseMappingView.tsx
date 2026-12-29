@@ -38,7 +38,7 @@ const STATUS_BADGE: Record<UdiseStatus, string> = {
   Mapped: 'bg-blue-500/15 text-blue-300',
   'Pending Verification': 'bg-amber-500/15 text-amber-300',
   Unmapped: 'bg-slate-700/60 text-slate-300',
-  Duplicate: 'bg-[#c97834]/15 text-[#e39a4b]',
+  Duplicate: 'bg-purple-500/15 text-purple-300',
   Invalid: 'bg-rose-500/15 text-rose-300',
 };
 
@@ -285,9 +285,9 @@ export const UdiseMappingView: React.FC<Props> = ({
       {tab === 'duplicates' && (
         <div className="space-y-3">
           {Array.from(dupes.entries()).map(([code, ids]) => (
-            <div key={code} className="bg-slate-900/90 border border-[#c97834]/35 rounded-xl p-4 space-y-2">
+            <div key={code} className="bg-slate-900/90 border border-purple-500/30 rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#e39a4b]">
+                <div className="flex items-center gap-2 text-xs font-bold text-purple-300">
                   <AlertTriangle className="w-4 h-4" />
                   <span className="font-mono">{code}</span>
                   <span className="text-slate-400 font-normal">shared by {ids.length} schools</span>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, Cpu, ArrowRight } from 'lucide-react';
+import { Search, X, Layers, Cpu, ArrowRight, CornerDownLeft } from 'lucide-react';
 import { Portal, PortalModule } from '../types/portal';
 import { searchAcrossAllModules } from '../utils/portalManager';
 
@@ -23,6 +23,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         if (isOpen) onClose();
+        else {
+          // Open
+        }
       }
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -37,28 +40,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const results = searchAcrossAllModules(portals, query);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="OmniCenter Command Search"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0908]/80 backdrop-blur-sm flex items-start justify-center pt-20 p-4"
-    >
-      <div className="relative w-full max-w-2xl rounded-[24px] lg-glass shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+      <div className="relative w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Search Bar */}
-        <div className="p-4 border-b border-[#a39589]/25 flex items-center gap-3 bg-[#0a0908]/55">
-          <Search className="w-5 h-5 text-[#f6d48f] shrink-0" />
+        <div className="p-4 border-b border-slate-800 flex items-center gap-3 bg-slate-900/90">
+          <Search className="w-5 h-5 text-blue-400 shrink-0" />
           <input
             type="text"
             autoFocus
             placeholder="Search across all portals, modules, and functionalities..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-white text-sm placeholder:text-[#8b8178] focus:outline-none"
+            className="w-full bg-transparent text-white text-sm placeholder:text-slate-500 focus:outline-none"
           />
           <button
-            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full lg-tool text-[#dfd7ce] hover:text-white"
+            className="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -68,56 +65,56 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         {/* Results */}
         <div className="max-h-96 overflow-y-auto p-3 space-y-1.5">
           {query.trim() === '' ? (
-            <div className="p-6 text-center text-[#b5a89c] text-xs">
-              <p className="font-semibold text-white mb-1 font-display text-sm">
-                OmniCenter Universal Search
+            <div className="p-6 text-center text-slate-400 text-xs">
+              <p className="font-semibold text-slate-300 mb-1">
+                OmniCenter Enterprise Universal Search
               </p>
-              <p className="text-[#b5a89c]">
-                Search keywords like &ldquo;forecast&rdquo;, &ldquo;solar&rdquo;, &ldquo;billing&rdquo;, &ldquo;compliance&rdquo;, or a portal code.
+              <p className="text-slate-500">
+                Type keywords like "liquidity", "leave", "compliance", "SLA", "headcount", or your portal code.
               </p>
             </div>
           ) : results.length === 0 ? (
-            <div className="p-8 text-center text-[#b5a89c] text-xs">
-              No enterprise modules match &ldquo;{query}&rdquo;.
+            <div className="p-8 text-center text-slate-500 text-xs">
+              No enterprise modules match "{query}".
             </div>
           ) : (
             results.map(({ portal, module, matchedFeature }) => (
               <button
-                type="button"
                 key={`${portal.id}-${module.id}`}
                 onClick={() => {
                   onSelectPortalAndModule(portal, module);
                   onClose();
                 }}
-                className="w-full flex items-center justify-between p-3 rounded-2xl text-left lg-tile hover:bg-[#14110f]/75 hover:border-[#f6d48f]/45 transition-colors group"
+                className="w-full flex items-center justify-between p-3 rounded-xl text-left bg-slate-800/40 hover:bg-slate-800 border border-slate-700/40 hover:border-blue-500/40 transition-colors group"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#14110f] border border-[#a39589]/35 flex items-center justify-center text-[#f6d48f] shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
                     <Cpu className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-xs font-bold text-white group-hover:text-[#f6d48f] transition-colors">
+                      <span className="text-xs font-bold text-white group-hover:text-blue-300 transition-colors">
                         {module.name}
                       </span>
-                      <span className="text-[10px] font-mono text-[#d6e9f7]">
+                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
                         {module.code}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#b5a89c] flex items-center gap-2">
-                      <span className="text-[#dfd7ce] font-medium">{portal.name}</span>
-                      <span>·</span>
-                      <span className="capitalize">{module.category}</span>
+                    <div className="text-[11px] text-slate-400 flex items-center gap-2">
+                      <span className="text-slate-300 font-medium">{portal.name}</span>
+                      <span>•</span>
+                      <span className="text-slate-500 capitalize">{module.category}</span>
                     </div>
                     {matchedFeature && (
-                      <div className="mt-1 text-[10.5px] text-[#8ec5e8]">
-                        Matched capability: <span className="font-semibold">{matchedFeature}</span>
+                      <div className="mt-1 text-[10px] text-indigo-300 bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-800/40 inline-flex items-center gap-1">
+                        <span>Matched capability:</span>
+                        <span className="font-semibold">{matchedFeature}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[#b5a89c] group-hover:text-[#f6d48f] text-xs font-semibold shrink-0 ml-2">
+                <div className="flex items-center gap-1.5 text-slate-500 group-hover:text-blue-400 text-xs font-semibold shrink-0 ml-2">
                   <span>Open</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
@@ -127,10 +124,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2.5 border-t border-[#a39589]/25 bg-[#0a0908]/55 flex items-center justify-between text-[11px] text-[#b5a89c] font-mono">
-          <span>Select a result to navigate directly</span>
+        <div className="px-4 py-2.5 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <span>Navigate with arrows, press Enter to open</span>
           <span className="flex items-center gap-1">
-            <kbd className="px-1.5 py-0.5 bg-[#0a0908] rounded border border-[#a39589]/35 text-[#dfd7ce]">
+            <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-400">
               ESC
             </kbd>{' '}
             to close

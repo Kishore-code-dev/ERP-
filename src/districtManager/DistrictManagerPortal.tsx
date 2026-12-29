@@ -260,38 +260,38 @@ export const DistrictManagerPortal: React.FC<Props> = ({ onBackToHub, onSignOut 
     { id: 'issues', label: '12. Issues & Escalation', icon: <AlertTriangle className="w-3.5 h-3.5" /> },
     { id: 'reports', label: '13. Reports & Analytics', icon: <BarChart3 className="w-3.5 h-3.5" /> },
     { id: 'notifications', label: '14. Comms & Alerts', icon: <Bell className="w-3.5 h-3.5" />, badge: unreadNotifs },
-    { id: 'maintenance', label: '15. Maintenance', icon: <Wrench className="w-3.5 h-3.5" /> },
-    { id: 'profile', label: '16. User Profile', icon: <UserCircle className="w-3.5 h-3.5" /> },
+    { id: 'maintenance', label: '16. Maintenance', icon: <Wrench className="w-3.5 h-3.5" /> },
+    { id: 'profile', label: '15. User Profile', icon: <UserCircle className="w-3.5 h-3.5" /> },
   ];
 
   return (
     <div className="space-y-4">
       {/* Header strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 lg-glass rounded-[26px] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-sky-950/30 border border-sky-500/30 rounded-xl px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-[#dfd7ce] hover:text-white whitespace-nowrap">
+          <button onClick={onBackToHub} className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white">
             <ArrowLeft className="w-3.5 h-3.5" /> Hub
           </button>
-          <span className="text-[#a39589]/50">|</span>
-          <div className="flex items-center gap-2.5">
-            <MapPin className="w-4 h-4 text-[#f6d48f] shrink-0" />
+          <span className="text-sky-800">|</span>
+          <div className="flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-sky-400" />
             <div>
-              <div className="text-sm font-bold font-display text-white flex items-center gap-2">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
                 <span>District Management Portal</span>
-                <span className="text-[11px] font-mono text-[#d6e9f7]">DM-01</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">DM-01</span>
               </div>
-              <div className="text-[11px] text-[#dfd7ce]">
-                {state.profile.name} · District: {perms.additional.accessOutsideDistrict ? 'All Districts (Admin Grant)' : perms.assignedDistrict}
+              <div className="text-[10px] text-sky-200/80">
+                {state.profile.name} • District: {perms.additional.accessOutsideDistrict ? 'All Districts (Admin Grant)' : perms.assignedDistrict}
               </div>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#dfd7ce] whitespace-nowrap">
-            <Lock className="w-3.5 h-3.5 text-[#f6d48f]" /> District verify · Govt locked
+          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded bg-slate-900/70 border border-slate-700 text-slate-300">
+            <Lock className="w-3 h-3 text-sky-400" /> District verify ≠ Regional/Govt approval
           </span>
           {onSignOut && (
-            <button onClick={onSignOut} className="px-3 py-1.5 rounded-xl lg-tile hover:bg-[#14110f]/80 text-xs text-white inline-flex items-center gap-1.5 font-semibold whitespace-nowrap">
+            <button onClick={onSignOut} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 inline-flex items-center gap-1.5 font-semibold">
               <LogOut className="w-3.5 h-3.5" /> Sign Out
             </button>
           )}
@@ -299,38 +299,38 @@ export const DistrictManagerPortal: React.FC<Props> = ({ onBackToHub, onSignOut 
       </div>
 
       {feedback && (
-        <div className={`p-3 rounded-2xl lg-glass border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'border-[#e86a38]/45 text-[#f6c4ae]' : 'border-[#8ec5e8]/45 text-[#8ec5e8]'}`}>
-          {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-[#e86a38]" /> : <CheckCircle2 className="w-4 h-4 text-[#8ec5e8]" />}
+        <div className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${feedback.type === 'err' ? 'bg-rose-500/15 border-rose-500/30 text-rose-200' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'}`}>
+          {feedback.type === 'err' ? <AlertTriangle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
           <span>{feedback.text}</span>
         </div>
       )}
 
       <div className="flex flex-col lg:flex-row gap-5">
         {/* Sidebar */}
-        <aside className="w-full lg:w-64 shrink-0 lg-sidebar rounded-[22px] lg:rounded-[26px] p-3 lg:p-3.5 h-fit lg:sticky lg:top-24">
-          <div className="px-2.5 lg:px-3 py-1.5 lg:py-2 mb-2 border-b border-white/16 flex items-center justify-between lg:block">
-            <div className="text-[11px] font-bold tracking-widest text-[#f6d48f]">DISTRICT MANAGER</div>
-            <div className="text-[11px] text-[#b5a89c]">16 Modules · {perms.assignedDistrict}</div>
+        <aside className="w-full lg:w-64 shrink-0 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 h-fit lg:sticky lg:top-20">
+          <div className="px-3 py-2 mb-2 border-b border-slate-800">
+            <div className="text-[11px] font-extrabold tracking-widest text-sky-400">DISTRICT MANAGER</div>
+            <div className="text-[10px] text-slate-400">15 Modules • {perms.assignedDistrict}</div>
           </div>
-          <nav aria-label="District Manager Sidebar" className="flex lg:flex-col gap-1.5 lg:gap-0 lg:space-y-0.5 overflow-x-auto lg:overflow-x-visible lg:max-h-[70vh] lg:overflow-y-auto no-scrollbar pb-1 lg:pb-0 lg:pr-1">
+          <nav aria-label="District Manager Sidebar" className="space-y-0.5 max-h-[65vh] overflow-y-auto pr-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setSection(item.id)}
-                className={`shrink-0 lg:shrink lg:w-full flex items-center justify-between gap-2 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-full lg:rounded-xl text-[11.5px] font-medium transition-colors whitespace-nowrap ${
-                  section === item.id ? 'lg-primary-btn font-semibold' : 'text-[#dfd7ce] bg-white/[0.06] lg:bg-transparent hover:bg-white/12 hover:text-white'
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                  section === item.id ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800'
                 }`}
               >
                 <span className="flex items-center gap-2 truncate">{item.icon}<span className="truncate">{item.label}</span></span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className={`font-mono tabular-nums text-[10px] font-bold ${section === item.id ? 'text-[#0a0908]' : 'text-[#e86a38]'}`}>{item.badge}</span>
+                  <span className={`px-1.5 rounded-full text-[9px] font-bold ${section === item.id ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-300'}`}>{item.badge}</span>
                 )}
               </button>
             ))}
           </nav>
-          <div className="hidden lg:block mt-3 pt-3 border-t border-white/16 px-2 text-[11px] text-[#b5a89c] space-y-1">
-            <div>Verify: <strong className={perms.actions.verify ? 'text-[#8ec5e8]' : 'text-[#8b8178]'}>{perms.actions.verify ? 'Enabled' : 'Disabled'}</strong></div>
-            <div>Access: <strong className="text-white capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
+          <div className="mt-3 pt-3 border-t border-slate-800 px-2 text-[10px] text-slate-400 space-y-1">
+            <div>Verify: <strong className={perms.actions.verify ? 'text-emerald-300' : 'text-slate-500'}>{perms.actions.verify ? 'Enabled' : 'Disabled'}</strong></div>
+            <div>Access: <strong className="text-slate-200 capitalize">{perms.assignmentType}</strong> ({perms.expiryDate})</div>
           </div>
         </aside>
 
@@ -339,49 +339,49 @@ export const DistrictManagerPortal: React.FC<Props> = ({ onBackToHub, onSignOut 
           {section === 'dashboard' && (
             <div className="space-y-5">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                <div className="p-4 rounded-2xl lg-tile">
-                  <div className="text-[11px] font-medium text-[#b5a89c]">Schools / Projects</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-white mt-1">{visibleProjects.length}</div>
-                  <div className="text-[11px] text-[#b5a89c]">{commissionedCount} commissioned</div>
+                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                  <div className="text-[10px] uppercase font-semibold text-slate-400">Schools / Projects</div>
+                  <div className="text-2xl font-bold font-mono text-white mt-1">{visibleProjects.length}</div>
+                  <div className="text-[10px] text-slate-400">{commissionedCount} commissioned</div>
                 </div>
-                <div className="p-4 rounded-2xl lg-tile">
-                  <div className="text-[11px] font-medium text-[#b5a89c]">Active / Done / Wait</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-[#d6e9f7] mt-1">{activeCount} / {completedCount} / {awaitingCount}</div>
-                  <div className="text-[11px] text-[#e86a38]">{delayedCount} delayed</div>
+                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                  <div className="text-[10px] uppercase font-semibold text-slate-400">Active / Done / Wait</div>
+                  <div className="text-2xl font-bold font-mono text-sky-400 mt-1">{activeCount} / {completedCount} / {awaitingCount}</div>
+                  <div className="text-[10px] text-rose-300">{delayedCount} delayed</div>
                 </div>
-                <div className="p-4 rounded-2xl lg-tile">
-                  <div className="text-[11px] font-medium text-[#b5a89c]">Install Progress</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-[#8ec5e8] mt-1">{avgProgress}%</div>
-                  <div className="text-[11px] text-[#b5a89c]">{pendingInspections} inspection(s) open</div>
+                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                  <div className="text-[10px] uppercase font-semibold text-slate-400">Install Progress</div>
+                  <div className="text-2xl font-bold font-mono text-emerald-400 mt-1">{avgProgress}%</div>
+                  <div className="text-[10px] text-slate-400">{pendingInspections} inspection(s) open</div>
                 </div>
-                <div className="p-4 rounded-2xl lg-tile">
-                  <div className="text-[11px] font-medium text-[#b5a89c]">Pending Verifications</div>
-                  <div className="text-2xl font-bold font-display tabular-nums text-[#f6d48f] mt-1">{pendingExpCount + pendingBillCount}</div>
-                  <div className="text-[11px] text-[#b5a89c]">{pendingExpCount} exp · {pendingBillCount} bills</div>
+                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                  <div className="text-[10px] uppercase font-semibold text-slate-400">Pending Verifications</div>
+                  <div className="text-2xl font-bold font-mono text-amber-400 mt-1">{pendingExpCount + pendingBillCount}</div>
+                  <div className="text-[10px] text-slate-400">{pendingExpCount} exp • {pendingBillCount} bills</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-                <div className="p-5 rounded-[24px] lg-glass space-y-3">
-                  <h3 className="text-sm font-bold font-display text-white">School Installation Progress</h3>
+                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                  <h3 className="text-sm font-bold text-white">School Installation Progress</h3>
                   {visibleProjects.map((p) => (
                     <div key={p.id} className="space-y-1">
                       <div className="flex justify-between">
-                        <span className="text-[#dfd7ce]">{p.code} — {p.schoolName}</span>
-                        <span className="font-mono tabular-nums text-[#d6e9f7]">{p.progressPct}%</span>
+                        <span className="text-slate-200">{p.code} — {p.schoolName}</span>
+                        <span className="font-mono text-sky-400">{p.progressPct}%</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#0a0908]/60 overflow-hidden">
-                        <div className={`h-full rounded-full ${p.status === 'Delayed' ? 'bg-[#e86a38]' : 'bg-[#8ec5e8]'}`} style={{ width: `${p.progressPct}%` }} />
+                      <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div className={`h-full ${p.status === 'Delayed' ? 'bg-rose-500' : 'bg-sky-500'}`} style={{ width: `${p.progressPct}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="p-5 rounded-[24px] lg-glass space-y-2.5">
-                  <h3 className="text-sm font-bold font-display text-white">Critical Alerts &amp; Escalations</h3>
+                <div className="p-5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+                  <h3 className="text-sm font-bold text-white">Critical Alerts & Escalations</h3>
                   {state.notifications.map((n) => (
-                    <div key={n.id} className={`p-3 rounded-xl border ${n.read ? 'bg-[#0a0908]/35 border-[#a39589]/20 text-[#b5a89c]' : 'lg-tile border-[#f6d48f]/40 text-white'}`}>
-                      <div className="flex justify-between gap-2"><strong>{n.title}</strong><span className="text-[11px] font-mono text-[#b5a89c] shrink-0">{n.time}</span></div>
-                      <div className="text-[11px] text-[#dfd7ce] mt-0.5">{n.detail}</div>
+                    <div key={n.id} className={`p-2.5 rounded-lg border ${n.read ? 'bg-slate-800/40 border-slate-800 text-slate-400' : 'bg-slate-800/80 border-sky-500/40 text-white'}`}>
+                      <div className="flex justify-between"><strong>{n.title}</strong><span className="text-[10px] font-mono text-slate-500">{n.time}</span></div>
+                      <div className="text-[11px] text-slate-400">{n.detail}</div>
                     </div>
                   ))}
                 </div>

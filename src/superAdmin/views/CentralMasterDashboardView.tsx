@@ -20,7 +20,7 @@ interface Props {
   onNavigate: (section: SuperAdminSection) => void;
 }
 
-const ZONE_COLORS = ['#d6e9f7', '#8ec5e8', '#c97834', '#f6d48f'];
+const ZONE_COLORS = ['#3b82f6', '#10b981', '#a855f7', '#f59e0b'];
 
 export const CentralMasterDashboardView: React.FC<Props> = ({ state, schools, onNavigate }) => {
   const m = useMemo(
@@ -67,9 +67,9 @@ export const CentralMasterDashboardView: React.FC<Props> = ({ state, schools, on
           { label: 'UDISE Completion', value: `${m.udiseCompletionPct}%`, icon: CheckCircle2, tone: 'text-emerald-400', target: 'org-udise-mapping' as SuperAdminSection },
           { label: 'GPS Captured', value: `${m.gpsCompletionPct}%`, icon: MapPin, tone: 'text-teal-400', target: 'org-school-gps' as SuperAdminSection },
           { label: 'Main Contractors', value: m.totalContractors, icon: Briefcase, tone: 'text-amber-400', target: 'master-contractors' as SuperAdminSection },
-          { label: 'Subcontractors', value: m.totalSubcontractors, icon: Users, tone: 'text-[#b5a89c]', target: 'master-subcontractors' as SuperAdminSection },
-          { label: 'Vendors & Suppliers', value: m.totalVendors, icon: Truck, tone: 'text-[#d6e9f7]', target: 'master-suppliers' as SuperAdminSection },
-          { label: 'OEM Manufacturers', value: m.totalOems, icon: Cpu, tone: 'text-[#e39a4b]', target: 'master-oems' as SuperAdminSection },
+          { label: 'Subcontractors', value: m.totalSubcontractors, icon: Users, tone: 'text-purple-400', target: 'master-subcontractors' as SuperAdminSection },
+          { label: 'Vendors & Suppliers', value: m.totalVendors, icon: Truck, tone: 'text-sky-400', target: 'master-suppliers' as SuperAdminSection },
+          { label: 'OEM Manufacturers', value: m.totalOems, icon: Cpu, tone: 'text-pink-400', target: 'master-oems' as SuperAdminSection },
           { label: 'Pending Registrations', value: m.pendingRegistrations, icon: AlertTriangle, tone: 'text-amber-300', target: 'master-contractors' as SuperAdminSection },
           { label: 'Pending Verifications', value: m.pendingVerifications.toLocaleString('en-IN'), icon: AlertTriangle, tone: 'text-orange-400', target: 'org-udise-mapping' as SuperAdminSection },
           { label: 'Inactive Records', value: m.inactiveRecords, icon: AlertTriangle, tone: 'text-rose-400', target: 'org-districts' as SuperAdminSection },
@@ -111,11 +111,11 @@ export const CentralMasterDashboardView: React.FC<Props> = ({ state, schools, on
               const y = 168 - h;
               return (
                 <g key={d.id}>
-                  <rect x={x} y={y} width={barW} height={h} rx={4} fill="#d6e9f7" opacity="0.85">
+                  <rect x={x} y={y} width={barW} height={h} rx={4} fill="#3b82f6" opacity="0.85">
                     <title>{`${d.label}: ${d.count} schools`}</title>
                   </rect>
-                  <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="#dfd7ce" fontSize="8.5" fontFamily="monospace">{d.count}</text>
-                  <text x={x + barW / 2} y={185} textAnchor="middle" fill="#b5a89c" fontSize="7.5">{d.code.replace('DT-', '')}</text>
+                  <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="#cbd5e1" fontSize="8.5" fontFamily="monospace">{d.count}</text>
+                  <text x={x + barW / 2} y={185} textAnchor="middle" fill="#94a3b8" fontSize="7.5">{d.code.replace('DT-', '')}</text>
                 </g>
               );
             })}

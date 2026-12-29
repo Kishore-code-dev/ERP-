@@ -47,12 +47,12 @@ export const CentralAdminDashboardView: React.FC<Props> = ({ state, allSchools, 
   const pendingReqs = state.accessRequests.filter((r) => r.status === 'pending').length;
 
   const chartData = [
-    { label: 'Equipment', val: eqCount, color: '#d6e9f7' },
-    { label: 'Materials', val: matCount, color: '#8ec5e8' },
-    { label: 'UOMs', val: uomCount, color: '#a3c8e3' },
-    { label: 'Workflows', val: wfCount, color: '#a39589' },
-    { label: 'Templates', val: tplCount, color: '#f6d48f' },
-    { label: 'Notif Rules', val: notifCount, color: '#e86a38' },
+    { label: 'Equipment', val: eqCount, color: '#3b82f6' },
+    { label: 'Materials', val: matCount, color: '#10b981' },
+    { label: 'UOMs', val: uomCount, color: '#06b6d4' },
+    { label: 'Workflows', val: wfCount, color: '#8b5cf6' },
+    { label: 'Templates', val: tplCount, color: '#f59e0b' },
+    { label: 'Notif Rules', val: notifCount, color: '#ec4899' },
   ];
   const maxVal = Math.max(...chartData.map((d) => d.val), 1);
 

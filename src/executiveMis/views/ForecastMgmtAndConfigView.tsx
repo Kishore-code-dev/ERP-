@@ -132,43 +132,28 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
     onNavigate('fc-create');
   };
 
-  const actionTone = (action: string) => {
-    if (action === 'Approved') return 'text-[#8ec5e8]';
-    if (action === 'Rejected') return 'text-[#e86a38]';
-    if (action === 'Submitted') return 'text-[#d6e9f7]';
-    return 'text-[#f6d48f]';
-  };
-
-  const workflowTone = (status: ForecastWorkflowStatus) => {
-    if (status === 'Approved') return 'text-[#8ec5e8]';
-    if (status === 'Submitted') return 'text-[#d6e9f7]';
-    if (status === 'Rejected') return 'text-[#e86a38]';
-    if (status === 'Revised') return 'text-[#f6d48f]';
-    return 'text-[#b5a89c]';
-  };
-
   // Forecast History Log View
   if (view === 'fc-history') {
     return (
       <div className="space-y-4">
-        <div className="lg-glass rounded-[26px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-[#8ec5e8]" /> Forecast Revision &amp; Approval History ({revisions.length})
+              <History className="w-4 h-4 text-emerald-400" /> Forecast Revision &amp; Approval History ({revisions.length})
             </h3>
-            <p className="text-xs text-[#dfd7ce] mt-0.5">Immutable version and workflow audit log across all project forecasts.</p>
+            <p className="text-[11px] text-slate-400">Immutable version and workflow audit log across all project forecasts.</p>
           </div>
           <button
             onClick={() => onNavigate('fc-all')}
-            className="px-3.5 py-1.5 rounded-xl bg-white/15 border border-[#a39589]/35 hover:bg-white/25 text-xs font-semibold text-white whitespace-nowrap"
+            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
           >
             Back to Register
           </button>
         </div>
 
-        <div className="rounded-[26px] lg-glass overflow-x-auto">
+        <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+            <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="p-3">Timestamp</th>
                 <th className="p-3">Project / Version</th>
@@ -177,26 +162,34 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 <th className="p-3">Summary &amp; Remarks</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#a39589]/15">
+            <tbody className="divide-y divide-slate-800/70">
               {revisions.map((r) => (
-                <tr key={r.id} className="hover:bg-white/5 transition-colors">
-                  <td className="p-3 font-mono tabular-nums text-[#b5a89c] whitespace-nowrap">{r.timestamp}</td>
+                <tr key={r.id} className="hover:bg-slate-800/40">
+                  <td className="p-3 font-mono text-slate-400 whitespace-nowrap">{r.timestamp}</td>
                   <td className="p-3">
                     <div className="font-semibold text-white">{r.projectName}</div>
-                    <div className="text-[11px] font-mono text-[#d6e9f7]">{r.projectCode} · {r.version}</div>
+                    <div className="text-[10px] font-mono text-cyan-300">{r.projectCode} • {r.version}</div>
                   </td>
                   <td className="p-3">
-                    <span className={`text-xs font-semibold whitespace-nowrap ${actionTone(r.action)}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      r.action === 'Approved'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : r.action === 'Rejected'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          : r.action === 'Submitted'
+                            ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                            : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    }`}>
                       {r.action}
                     </span>
                   </td>
-                  <td className="p-3 text-[#dfd7ce]">
+                  <td className="p-3 text-slate-300">
                     {r.actor}
-                    <div className="text-[11px] text-[#b5a89c]">{r.actorRole}</div>
+                    <div className="text-[10px] text-slate-400">{r.actorRole}</div>
                   </td>
                   <td className="p-3">
-                    <div className="text-white/90">{r.summary}</div>
-                    <div className="text-[11px] text-[#b5a89c] mt-0.5">Remark: {r.remarks}</div>
+                    <div className="text-slate-200">{r.summary}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">Remark: {r.remarks}</div>
                   </td>
                 </tr>
               ))}
@@ -363,16 +356,16 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
 
     return (
       <div className="space-y-4">
-        <div className="lg-glass rounded-[26px] p-4 sm:px-5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#f6d48f]" />
+              <Sliders className="w-4 h-4 text-emerald-400" />
               {editingRecord
                 ? `Create Revised Forecast Version for ${editingRecord.forecastCode} (${editingRecord.currentVersion})`
                 : 'Create & Configure Project Completion Forecast'}
             </h3>
-            <p className="text-xs text-[#dfd7ce] mt-0.5">
-              Clearly separates assumption-driven schedule calculations from manual estimates · Responsible User: <strong className="text-[#8ec5e8]">{actorName}</strong> ({role})
+            <p className="text-[11px] text-slate-400">
+              Clearly separates assumption-driven schedule calculations from manual estimates • Responsible User: <strong className="text-emerald-300">{actorName}</strong> ({role})
             </p>
           </div>
           {editingRecord && (
@@ -381,7 +374,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 onSelectForecast(null);
                 setRemarks('');
               }}
-              className="px-3 py-1.5 rounded-xl bg-white/15 border border-[#a39589]/35 hover:bg-white/25 text-xs font-semibold text-white whitespace-nowrap"
+              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200"
             >
               Switch to Blank Forecast
             </button>
@@ -389,16 +382,16 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
         </div>
 
         {formError && (
-          <div className="px-4 py-2.5 rounded-2xl bg-[#e86a38]/15 border border-[#e86a38]/45 text-xs text-[#f6c4ae] flex items-center gap-2">
+          <div className="px-3.5 py-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" /> {formError}
           </div>
         )}
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <div className="xl:col-span-2 p-5 rounded-[26px] lg-glass space-y-4 text-xs">
+          <div className="xl:col-span-2 p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-4 text-xs">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Project</span>
+                <span className="text-slate-400 font-semibold">Project</span>
                 <select
                   value={projectCode}
                   onChange={(e) => {
@@ -406,7 +399,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                     setProjectCode(e.target.value);
                     if (p) setZoneId(p.zoneId);
                   }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
                 >
                   {FORECAST_PROJECTS_CATALOG.map((p) => (
                     <option key={p.code} value={p.code}>{p.code} — {p.name}</option>
@@ -415,7 +408,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
               </label>
 
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Zone</span>
+                <span className="text-slate-400 font-semibold">Zone</span>
                 <select
                   value={zoneId}
                   onChange={(e) => {
@@ -428,14 +421,14 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                       if (firstS) setSchoolCode(firstS.schoolCode);
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
                 >
                   {ZONE_ROLLUPS.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                 </select>
               </label>
 
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">District</span>
+                <span className="text-slate-400 font-semibold">District</span>
                 <select
                   value={districtId}
                   onChange={(e) => {
@@ -444,18 +437,18 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                     const firstS = SCHOOL_SITES.find((s) => s.districtId === nextD);
                     if (firstS) setSchoolCode(firstS.schoolCode);
                   }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
                 >
                   {filteredDistricts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </label>
 
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">School / Plant</span>
+                <span className="text-slate-400 font-semibold">School / Plant</span>
                 <select
                   value={schoolCode}
                   onChange={(e) => setSchoolCode(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
                 >
                   {(filteredSchools.length ? filteredSchools : SCHOOL_SITES).map((s) => (
                     <option key={s.schoolCode} value={s.schoolCode}>
@@ -467,25 +460,25 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
             </div>
 
             {/* Estimation Mode Toggle */}
-            <div className="p-3.5 rounded-2xl lg-tile space-y-2">
-              <div className="text-[11px] font-bold uppercase text-[#b5a89c]">Forecast Estimation Method</div>
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Forecast Estimation Method</div>
               <div className="flex flex-wrap gap-2">
                 {(['Calculated (Assumptions)', 'Manual Estimate'] as ForecastEstimationMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setEstimationMode(mode)}
-                    className={`px-3 py-1.5 rounded-xl font-semibold border transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-lg font-semibold border ${
                       estimationMode === mode
-                        ? 'lg-primary-btn border-transparent'
-                        : 'bg-[#0a0908]/60 text-[#dfd7ce] border-[#a39589]/30 hover:text-white'
+                        ? 'bg-emerald-600 text-white border-emerald-500'
+                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
                     }`}
                   >
                     {mode}
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-[#b5a89c]">
+              <p className="text-[11px] text-slate-400">
                 {estimationMode === 'Calculated (Assumptions)'
                   ? 'Uses recorded actual progress + remaining school kW + your configured team, material lead, and inspection lag assumptions below.'
                   : 'Manual Override: enter expected completion date and completion percentage directly with written justification.'}
@@ -495,39 +488,39 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
             {/* Configurable Assumptions */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Forecast Start</span>
-                <input type="date" value={forecastStartDate} onChange={(e) => setForecastStartDate(e.target.value)} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white font-mono" />
+                <span className="text-slate-400 font-semibold">Forecast Start</span>
+                <input type="date" value={forecastStartDate} onChange={(e) => setForecastStartDate(e.target.value)} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
               </label>
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Active Teams</span>
-                <input type="number" min={1} max={10} value={assumptions.activeTeamsAssigned} onChange={(e) => setAssumptions((a) => ({ ...a, activeTeamsAssigned: Number(e.target.value) || 1 }))} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white font-mono" />
+                <span className="text-slate-400 font-semibold">Active Teams</span>
+                <input type="number" min={1} max={10} value={assumptions.activeTeamsAssigned} onChange={(e) => setAssumptions((a) => ({ ...a, activeTeamsAssigned: Number(e.target.value) || 1 }))} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
               </label>
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Material Lead (d)</span>
-                <input type="number" min={0} max={60} value={assumptions.materialLeadBufferDays} onChange={(e) => setAssumptions((a) => ({ ...a, materialLeadBufferDays: Number(e.target.value) || 0 }))} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white font-mono" />
+                <span className="text-slate-400 font-semibold">Material Lead (d)</span>
+                <input type="number" min={0} max={60} value={assumptions.materialLeadBufferDays} onChange={(e) => setAssumptions((a) => ({ ...a, materialLeadBufferDays: Number(e.target.value) || 0 }))} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
               </label>
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Inspection Lag (d)</span>
-                <input type="number" min={0} max={45} value={assumptions.approvalInspectionLagDays} onChange={(e) => setAssumptions((a) => ({ ...a, approvalInspectionLagDays: Number(e.target.value) || 0 }))} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white font-mono" />
+                <span className="text-slate-400 font-semibold">Inspection Lag (d)</span>
+                <input type="number" min={0} max={45} value={assumptions.approvalInspectionLagDays} onChange={(e) => setAssumptions((a) => ({ ...a, approvalInspectionLagDays: Number(e.target.value) || 0 }))} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />
               </label>
             </div>
 
             {estimationMode === 'Manual Estimate' && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-2xl lg-tile border-[#f6d48f]/40">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-lg bg-amber-950/20 border border-amber-500/30">
                 <label className="space-y-1">
-                  <span className="text-[#f6d48f] font-semibold">Manual Expected Completion Date</span>
-                  <input type="date" value={manualExpectedDate} onChange={(e) => setManualExpectedDate(e.target.value)} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#f6d48f]/40 text-white font-mono" />
+                  <span className="text-amber-200 font-semibold">Manual Expected Completion Date</span>
+                  <input type="date" value={manualExpectedDate} onChange={(e) => setManualExpectedDate(e.target.value)} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-white font-mono" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#f6d48f] font-semibold">Manual Forecast Completion %</span>
-                  <input type="number" min={0} max={100} value={manualForecastPct} onChange={(e) => setManualForecastPct(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} className="w-full px-2.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#f6d48f]/40 text-white font-mono" />
+                  <span className="text-amber-200 font-semibold">Manual Forecast Completion %</span>
+                  <input type="number" min={0} max={100} value={manualForecastPct} onChange={(e) => setManualForecastPct(Math.min(100, Math.max(0, Number(e.target.value) || 0)))} className="w-full px-2.5 py-2 rounded-lg bg-slate-950 border border-amber-500/40 text-white font-mono" />
                 </label>
               </div>
             )}
 
             {/* Baseline Milestones Selection */}
             <div className="space-y-1.5">
-              <div className="text-[#b5a89c] font-semibold">Referenced Approved Baseline Milestones</div>
+              <div className="text-slate-400 font-semibold">Referenced Approved Baseline Milestones</div>
               <div className="flex flex-wrap gap-1.5">
                 {GANTT_MILESTONES.map((gm) => {
                   const active = selectedMilestones.includes(gm.id);
@@ -540,10 +533,10 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                           prev.includes(gm.id) ? prev.filter((id) => id !== gm.id) : [...prev, gm.id]
                         )
                       }
-                      className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-medium ${
                         active
-                          ? 'bg-[#5a89ad]/25 border-[#8ec5e8]/45 text-[#8ec5e8]'
-                          : 'lg-tile text-[#b5a89c] hover:text-white'
+                          ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-200'
+                          : 'bg-slate-950 border-slate-700 text-slate-400'
                       }`}
                     >
                       {active ? '✓ ' : ''}{gm.phase}
@@ -555,14 +548,14 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Pending Dependency Stage</span>
-                <select value={pendingStage} onChange={(e) => setPendingStage(e.target.value as ForecastDependencyStage)} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+                <span className="text-slate-400 font-semibold">Pending Dependency Stage</span>
+                <select value={pendingStage} onChange={(e) => setPendingStage(e.target.value as ForecastDependencyStage)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
                   <option>Survey</option><option>Material Delivery</option><option>Installation</option><option>Commissioning</option><option>Handover</option>
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Delay Risk Category</span>
-                <select value={delayCategory} onChange={(e) => setDelayCategory(e.target.value as ForecastDelayCategory | 'None')} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white">
+                <span className="text-slate-400 font-semibold">Delay Risk Category</span>
+                <select value={delayCategory} onChange={(e) => setDelayCategory(e.target.value as ForecastDelayCategory | 'None')} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
                   <option value="None">None</option>
                   <option>Material Shortage</option>
                   <option>Workforce Constraint</option>
@@ -572,34 +565,34 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 </select>
               </label>
               <label className="space-y-1">
-                <span className="text-[#b5a89c] font-semibold">Supporting Document Ref</span>
-                <input value={docRef} onChange={(e) => setDocRef(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white" />
+                <span className="text-slate-400 font-semibold">Supporting Document Ref</span>
+                <input value={docRef} onChange={(e) => setDocRef(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
               </label>
             </div>
 
             <label className="block space-y-1">
-              <span className="text-[#b5a89c] font-semibold">Forecast Remarks &amp; Justification *</span>
+              <span className="text-slate-400 font-semibold">Forecast Remarks &amp; Justification *</span>
               <textarea
                 rows={2}
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
                 placeholder="Document baseline schedule assumptions, pending dependencies, or manual override rationale..."
-                className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
               />
             </label>
 
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#a39589]/25">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
               <button
                 type="button"
                 onClick={() => handleSubmitForm(false)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 border border-[#a39589]/35 hover:bg-white/25 text-white font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" /> Save as Draft
               </button>
               <button
                 type="button"
                 onClick={() => handleSubmitForm(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl lg-primary-btn font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
               >
                 <Send className="w-3.5 h-3.5" /> Save &amp; Submit for Approval
               </button>
@@ -607,50 +600,50 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
           </div>
 
           {/* Live Calculation Preview Card */}
-          <div className="p-5 rounded-[26px] lg-glass space-y-3 text-xs h-fit">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#8ec5e8]">
+          <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3 text-xs h-fit">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
               Live Schedule Output Preview
             </h4>
-            <div className="p-3.5 rounded-2xl lg-tile space-y-1.5">
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[#b5a89c]">Selected Site</span>
+                <span className="text-slate-400">Selected Site</span>
                 <span className="font-semibold text-white">{selectedSite?.schoolName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#b5a89c]">Actual Recorded %</span>
-                <span className="font-mono tabular-nums font-bold text-[#d6e9f7]">{selectedSite?.progressPct}%</span>
+                <span className="text-slate-400">Actual Recorded %</span>
+                <span className="font-mono font-bold text-sky-300">{selectedSite?.progressPct}%</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#b5a89c]">Plant Capacity</span>
-                <span className="font-mono tabular-nums text-white/90">{selectedSite?.capacityKw} kW</span>
+                <span className="text-slate-400">Plant Capacity</span>
+                <span className="font-mono text-slate-200">{selectedSite?.capacityKw} kW</span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl lg-tile border-[#8ec5e8]/35 space-y-2">
-              <div className="text-[11px] font-bold uppercase text-[#8ec5e8]">
+            <div className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/30 space-y-2">
+              <div className="text-[10px] font-bold uppercase text-emerald-300">
                 {estimationMode}
               </div>
               <div className="flex justify-between">
-                <span className="text-[#dfd7ce]">Expected Completion</span>
-                <span className="font-mono tabular-nums font-bold text-white">
+                <span className="text-slate-300">Expected Completion</span>
+                <span className="font-mono font-bold text-white">
                   {estimationMode === 'Calculated (Assumptions)' ? calculatedPreview.expectedCompletionDate : manualExpectedDate}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#dfd7ce]">Forecast Completion %</span>
-                <span className="font-mono tabular-nums font-bold text-[#8ec5e8]">
+                <span className="text-slate-300">Forecast Completion %</span>
+                <span className="font-mono font-bold text-emerald-300">
                   {estimationMode === 'Calculated (Assumptions)' ? calculatedPreview.forecastCompletionPct : manualForecastPct}%
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#dfd7ce]">Projected Variance</span>
-                <span className="font-mono tabular-nums font-bold text-[#f6d48f]">
+                <span className="text-slate-300">Projected Variance</span>
+                <span className="font-mono font-bold text-amber-300">
                   {calculatedPreview.projectedDelayDays > 0 ? `+${calculatedPreview.projectedDelayDays}d` : `${calculatedPreview.projectedDelayDays}d`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#dfd7ce]">Data Confidence</span>
-                <span className="font-semibold text-[#d6e9f7]">{calculatedPreview.confidenceLevel}</span>
+                <span className="text-slate-300">Data Confidence</span>
+                <span className="font-semibold text-cyan-300">{calculatedPreview.confidenceLevel}</span>
               </div>
             </div>
           </div>
@@ -694,7 +687,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 lg-glass rounded-2xl p-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {(['ALL', 'Draft', 'Submitted', 'Approved', 'Rejected', 'Revised'] as const).map((st) => (
             <button
@@ -703,10 +696,10 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 setStatusFilter(st);
                 if (view !== 'fc-all') onNavigate('fc-all');
               }}
-              className={`px-2.5 py-1 rounded-lg font-semibold border transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg font-semibold border ${
                 routeDefaultStatus === st
-                  ? 'lg-primary-btn border-transparent'
-                  : 'lg-tile text-[#dfd7ce] hover:text-white'
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : 'bg-slate-950 text-slate-300 border-slate-700 hover:bg-slate-800'
               }`}
             >
               {st}
@@ -718,14 +711,14 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search forecast, project, school..."
-            className="px-3 py-1.5 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white w-56"
+            className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white w-56"
           />
           <button
             onClick={() => {
               onSelectForecast(null);
               onNavigate('fc-create');
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl lg-primary-btn font-semibold whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
           >
             <Plus className="w-3.5 h-3.5" /> Create Forecast
           </button>
@@ -733,9 +726,9 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
       </div>
 
       {/* Register Table */}
-      <div className="rounded-[26px] lg-glass overflow-x-auto">
+      <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+          <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
             <tr>
               <th className="p-3">Forecast / Ver</th>
               <th className="p-3">Project &amp; School</th>
@@ -746,10 +739,10 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
               <th className="p-3">Workflow</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#a39589]/15">
+          <tbody className="divide-y divide-slate-800/70">
             {filteredList.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-[#b5a89c]">
+                <td colSpan={7} className="p-6 text-center text-slate-400">
                   No forecast records match this status or search filter.
                 </td>
               </tr>
@@ -761,31 +754,41 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                   <tr
                     key={f.id}
                     onClick={() => onSelectForecast(f.id)}
-                    className={`cursor-pointer transition-colors ${selected ? 'bg-[#5a89ad]/20' : 'hover:bg-white/5'}`}
+                    className={`cursor-pointer transition-colors ${selected ? 'bg-emerald-950/30' : 'hover:bg-slate-800/40'}`}
                   >
                     <td className="p-3 font-mono font-bold text-white whitespace-nowrap">
                       {f.forecastCode}
-                      <div className="text-[11px] text-[#d6e9f7] font-normal">{f.currentVersion} · {f.confidenceLevel} conf.</div>
+                      <div className="text-[10px] text-cyan-300 font-normal">{f.currentVersion} • {f.confidenceLevel} conf.</div>
                     </td>
                     <td className="p-3">
                       <div className="font-semibold text-white">{site?.schoolName || f.schoolCode}</div>
-                      <div className="text-[11px] text-[#b5a89c]">{f.projectName}</div>
+                      <div className="text-[10px] text-slate-400">{f.projectName}</div>
                     </td>
-                    <td className="p-3 text-[11px] text-[#dfd7ce]">{f.estimationMode}</td>
-                    <td className="p-3 font-mono tabular-nums text-[11px] whitespace-nowrap">
-                      <span className="text-[#b5a89c]">{f.baselineCompletionDate}</span> → <span className="text-white font-bold">{f.expectedCompletionDate}</span>
+                    <td className="p-3 text-[11px] text-slate-300">{f.estimationMode}</td>
+                    <td className="p-3 font-mono text-[11px] whitespace-nowrap">
+                      <span className="text-slate-400">{f.baselineCompletionDate}</span> → <span className="text-white font-bold">{f.expectedCompletionDate}</span>
                     </td>
-                    <td className="p-3 font-mono tabular-nums font-bold whitespace-nowrap">
-                      <span className={f.projectedDelayDays > 3 ? 'text-[#e86a38]' : f.projectedDelayDays < 0 ? 'text-[#d6e9f7]' : 'text-[#8ec5e8]'}>
+                    <td className="p-3 font-mono font-bold whitespace-nowrap">
+                      <span className={f.projectedDelayDays > 3 ? 'text-rose-300' : f.projectedDelayDays < 0 ? 'text-cyan-300' : 'text-emerald-300'}>
                         {f.projectedDelayDays > 0 ? `+${f.projectedDelayDays}d` : `${f.projectedDelayDays}d`}
                       </span>
                     </td>
-                    <td className="p-3 text-[#dfd7ce]">
+                    <td className="p-3 text-slate-300">
                       {f.createdBy}
-                      <div className="text-[11px] text-[#b5a89c]">{f.createdAt}</div>
+                      <div className="text-[10px] text-slate-500">{f.createdAt}</div>
                     </td>
                     <td className="p-3">
-                      <span className={`text-xs font-semibold whitespace-nowrap ${workflowTone(f.workflowStatus)}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        f.workflowStatus === 'Approved'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                          : f.workflowStatus === 'Submitted'
+                            ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                            : f.workflowStatus === 'Rejected'
+                              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                              : f.workflowStatus === 'Revised'
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                : 'bg-slate-700/40 text-slate-300 border-slate-600'
+                      }`}>
                         {f.workflowStatus}
                       </span>
                     </td>
@@ -800,36 +803,36 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
       {/* Selected Forecast Detail, Version Comparison & Approval Panel */}
       {activeDetail && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="p-5 rounded-[26px] lg-glass space-y-3 text-xs">
+          <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <ClipboardCheck className="w-4 h-4 text-[#8ec5e8]" /> {activeDetail.forecastCode} · Review &amp; Approval Workflow
+                <ClipboardCheck className="w-4 h-4 text-emerald-400" /> {activeDetail.forecastCode} • Review &amp; Approval Workflow
               </h4>
               <button
                 onClick={() => handleLoadRecordIntoConfig(activeDetail)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 border border-[#a39589]/35 hover:bg-white/25 text-[#d6e9f7] font-semibold whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold"
               >
                 <RefreshCw className="w-3 h-3" /> Revise / New Version
               </button>
             </div>
 
-            <div className="p-3.5 rounded-2xl lg-tile space-y-1.5">
-              <div className="text-[#dfd7ce]"><strong className="text-white">Remarks:</strong> {activeDetail.remarks}</div>
-              <div className="text-[#b5a89c]"><strong className="text-[#dfd7ce]">Assumptions:</strong> {activeDetail.assumptions.activeTeamsAssigned} teams · {activeDetail.assumptions.materialLeadBufferDays}d material lead · {activeDetail.assumptions.approvalInspectionLagDays}d inspection lag · {activeDetail.assumptions.assumptionNotes}</div>
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5">
+              <div className="text-slate-300"><strong className="text-white">Remarks:</strong> {activeDetail.remarks}</div>
+              <div className="text-slate-400"><strong className="text-slate-200">Assumptions:</strong> {activeDetail.assumptions.activeTeamsAssigned} teams • {activeDetail.assumptions.materialLeadBufferDays}d material lead • {activeDetail.assumptions.approvalInspectionLagDays}d inspection lag • {activeDetail.assumptions.assumptionNotes}</div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[11px] font-bold uppercase text-[#b5a89c]">Docs:</span>
+                <span className="text-[10px] font-bold uppercase text-slate-400">Docs:</span>
                 {activeDetail.supportingDocs.length === 0 ? (
-                  <span className="text-[11px] text-[#8b8178]">None attached</span>
+                  <span className="text-[10px] text-slate-500">None attached</span>
                 ) : (
                   activeDetail.supportingDocs.map((d) => (
-                    <span key={d} className="inline-flex items-center gap-1 text-[#dfd7ce] text-[11px]">
-                      <FileText className="w-3 h-3 text-[#8ec5e8]" /> {d}
+                    <span key={d} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px]">
+                      <FileText className="w-3 h-3 text-emerald-400" /> {d}
                     </span>
                   ))
                 )}
               </div>
               {activeDetail.reviewedBy && (
-                <div className="text-[11px] text-[#8ec5e8] pt-1">
+                <div className="text-[11px] text-emerald-300 pt-1">
                   Reviewed by <strong>{activeDetail.reviewedBy}</strong> ({activeDetail.reviewedAt}): {activeDetail.reviewRemarks}
                 </div>
               )}
@@ -840,7 +843,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 value={reviewRemarksInput}
                 onChange={(e) => setReviewRemarksInput(e.target.value)}
                 placeholder="Enter review / rejection / revision remarks (min 8 chars for reject/revise)..."
-                className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"
               />
               <div className="flex flex-wrap items-center gap-2">
                 {(activeDetail.workflowStatus === 'Draft' || activeDetail.workflowStatus === 'Revised' || activeDetail.workflowStatus === 'Rejected') && (
@@ -849,7 +852,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                       onWorkflowAction(activeDetail.id, 'Submitted', reviewRemarksInput || 'Submitted for review.');
                       setReviewRemarksInput('');
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#d6e9f7]/20 border border-[#d6e9f7]/40 hover:bg-[#d6e9f7]/30 text-[#d6e9f7] font-semibold"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold"
                   >
                     <Send className="w-3.5 h-3.5" /> Submit Forecast
                   </button>
@@ -863,7 +866,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                         onWorkflowAction(activeDetail.id, 'Approved', reviewRemarksInput || 'Approved after schedule review.');
                         setReviewRemarksInput('');
                       }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl lg-primary-btn disabled:opacity-45 font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-semibold"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                     </button>
@@ -873,7 +876,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                         onWorkflowAction(activeDetail.id, 'Rejected', reviewRemarksInput);
                         setReviewRemarksInput('');
                       }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#e86a38]/20 border border-[#e86a38]/45 hover:bg-[#e86a38]/30 disabled:opacity-45 text-[#f6c4ae] font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-semibold"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>
@@ -882,7 +885,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                         onWorkflowAction(activeDetail.id, 'Revised', reviewRemarksInput);
                         setReviewRemarksInput('');
                       }}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#f6d48f]/20 border border-[#f6d48f]/45 hover:bg-[#f6d48f]/30 text-[#f6d48f] font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold"
                     >
                       <RefreshCw className="w-3.5 h-3.5" /> Mark Revised
                     </button>
@@ -890,7 +893,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 )}
 
                 {!approverEligible && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[#f6d48f]">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-amber-300">
                     <Lock className="w-3 h-3" /> Role "{role}" cannot approve forecasts (requires Director / PM / RM / Govt Auth).
                   </span>
                 )}
@@ -899,14 +902,14 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
           </div>
 
           {/* Version Comparison Panel */}
-          <div className="p-5 rounded-[26px] lg-glass space-y-3 text-xs">
+          <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3 text-xs">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <GitCompare className="w-4 h-4 text-[#d6e9f7]" /> Forecast Version Comparison ({activeDetail.versions.length} versions)
+              <GitCompare className="w-4 h-4 text-cyan-400" /> Forecast Version Comparison ({activeDetail.versions.length} versions)
             </h4>
 
             {activeDetail.versions.length < 2 ? (
-              <div className="p-4 rounded-2xl lg-tile text-[#b5a89c]">
-                Single version (<strong className="text-white">{activeDetail.currentVersion}</strong>) recorded so far. Click <strong className="text-[#d6e9f7]">Revise / New Version</strong> to create a comparative revision.
+              <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 text-slate-400">
+                Single version (<strong className="text-white">{activeDetail.currentVersion}</strong>) recorded so far. Click <strong className="text-cyan-300">Revise / New Version</strong> to create a comparative revision.
               </div>
             ) : (
               <div className="space-y-3">
@@ -914,7 +917,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                   <select
                     value={compareIds.prevIdx}
                     onChange={(e) => setCompareIds((c) => ({ ...c, prevIdx: Number(e.target.value) }))}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-[#dfd7ce]"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200"
                   >
                     {activeDetail.versions.map((v, idx) => (
                       <option key={v.version} value={idx}>Previous: {v.version} ({v.createdAt})</option>
@@ -923,7 +926,7 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                   <select
                     value={compareIds.currIdx}
                     onChange={(e) => setCompareIds((c) => ({ ...c, currIdx: Number(e.target.value) }))}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white"
                   >
                     {activeDetail.versions.map((v, idx) => (
                       <option key={v.version} value={idx}>Revised: {v.version} ({v.createdAt})</option>
@@ -932,25 +935,25 @@ export const ForecastMgmtAndConfigView: React.FC<Props> = ({
                 </div>
 
                 {vPrev && vCurr && versionDiff && (
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="p-3 rounded-2xl lg-tile">
-                      <div className="text-[11px] text-[#b5a89c]">Completion Date Shift</div>
-                      <div className={`text-sm font-mono tabular-nums font-bold mt-0.5 ${versionDiff.completionDateShiftDays > 0 ? 'text-[#e86a38]' : 'text-[#8ec5e8]'}`}>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">Completion Date Shift</div>
+                      <div className={`text-sm font-mono font-bold mt-0.5 ${versionDiff.completionDateShiftDays > 0 ? 'text-rose-300' : 'text-emerald-300'}`}>
                         {versionDiff.completionDateShiftDays > 0 ? `+${versionDiff.completionDateShiftDays}d` : `${versionDiff.completionDateShiftDays}d`}
                       </div>
-                      <div className="text-[11px] text-[#b5a89c]">{vPrev.expectedCompletionDate} → {vCurr.expectedCompletionDate}</div>
+                      <div className="text-[10px] text-slate-500">{vPrev.expectedCompletionDate} → {vCurr.expectedCompletionDate}</div>
                     </div>
-                    <div className="p-3 rounded-2xl lg-tile">
-                      <div className="text-[11px] text-[#b5a89c]">Forecast % Delta</div>
-                      <div className={`text-sm font-mono tabular-nums font-bold mt-0.5 ${versionDiff.forecastPctDelta < 0 ? 'text-[#f6d48f]' : 'text-[#8ec5e8]'}`}>
+                    <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">Forecast % Delta</div>
+                      <div className={`text-sm font-mono font-bold mt-0.5 ${versionDiff.forecastPctDelta < 0 ? 'text-amber-300' : 'text-emerald-300'}`}>
                         {versionDiff.forecastPctDelta > 0 ? `+${versionDiff.forecastPctDelta}%` : `${versionDiff.forecastPctDelta}%`}
                       </div>
-                      <div className="text-[11px] text-[#b5a89c]">{vPrev.forecastCompletionPct}% → {vCurr.forecastCompletionPct}%</div>
+                      <div className="text-[10px] text-slate-500">{vPrev.forecastCompletionPct}% → {vCurr.forecastCompletionPct}%</div>
                     </div>
-                    <div className="p-3 rounded-2xl lg-tile">
-                      <div className="text-[11px] text-[#b5a89c]">Mode</div>
-                      <div className="text-[11px] font-semibold text-[#d6e9f7] mt-0.5">{vCurr.estimationMode}</div>
-                      <div className="text-[11px] text-[#b5a89c]">By {vCurr.createdBy}</div>
+                    <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+                      <div className="text-[10px] text-slate-400">Mode</div>
+                      <div className="text-[11px] font-semibold text-cyan-300 mt-0.5">{vCurr.estimationMode}</div>
+                      <div className="text-[10px] text-slate-500">By {vCurr.createdBy}</div>
                     </div>
                   </div>
                 )}

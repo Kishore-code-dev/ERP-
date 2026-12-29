@@ -113,11 +113,11 @@ export const MwIdentificationView: React.FC<Props> = ({ state, mode, onAddSerial
             <div className="text-[10px] font-extrabold tracking-widest uppercase text-emerald-800">ENIL SOLAR WAREHOUSE LABEL</div>
             {mode === 'barcodes' ? (
               <svg viewBox="0 0 180 56" className="w-56 h-16">
-                {bars.map((b, i) => <rect key={i} x={b.x} y={4} width={b.width} height={46} fill="#0a0908" />)}
+                {bars.map((b, i) => <rect key={i} x={b.x} y={4} width={b.width} height={46} fill="#0f172a" />)}
               </svg>
             ) : (
-              <svg viewBox="0 0 21 21" className="w-36 h-36 border border-[#dfd7ce] p-1">
-                {qr.map((row, y) => row.map((cell, x) => cell ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#0a0908" /> : null))}
+              <svg viewBox="0 0 21 21" className="w-36 h-36 border border-slate-300 p-1">
+                {qr.map((row, y) => row.map((cell, x) => cell ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#0f172a" /> : null))}
               </svg>
             )}
             <div className="font-mono text-xs font-bold">{labelCode}</div>

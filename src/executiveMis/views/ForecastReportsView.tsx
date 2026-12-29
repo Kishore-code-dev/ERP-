@@ -192,27 +192,27 @@ export const ForecastReportsView: React.FC<Props> = ({
   if (view === 'fc-rep-accuracy') {
     return (
       <div className="space-y-4">
-        <div className="px-4 py-3 rounded-2xl lg-glass border-[#f6d48f]/35 text-xs text-[#dfd7ce] flex items-center gap-2">
-          <Info className="w-4 h-4 text-[#f6d48f] shrink-0" />
+        <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-center gap-2">
+          <Info className="w-4 h-4 shrink-0" />
           <span>
-            <strong className="text-[#f6d48f]">Data Sufficiency Notice:</strong> Historical accuracy is tracked only where closed school cycles provide verified baseline-to-actual comparisons. Regions marked <em>Limited Historical Data</em> reflect partial-quarter samples.
+            <strong>Data Sufficiency Notice:</strong> Historical accuracy is tracked only where closed school cycles provide verified baseline-to-actual comparisons. Regions marked <em>Limited Historical Data</em> reflect partial-quarter samples.
           </span>
         </div>
 
-        <div className="rounded-[26px] lg-glass overflow-x-auto">
-          <div className="px-4 py-3 border-b border-[#a39589]/25 flex items-center justify-between gap-2">
+        <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
+          <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#8ec5e8]" /> Forecast Accuracy History
+              <Activity className="w-4 h-4 text-emerald-400" /> Forecast Accuracy History
             </h3>
             <button
               onClick={() => handleExport(reportCatalog[8], 'CSV')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl lg-primary-btn text-xs font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold"
             >
               <Download className="w-3.5 h-3.5" /> Export Accuracy CSV
             </button>
           </div>
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+            <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="p-3">Quarter / Period</th>
                 <th className="p-3">Zone</th>
@@ -223,22 +223,24 @@ export const ForecastReportsView: React.FC<Props> = ({
                 <th className="p-3">Notes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#a39589]/15">
+            <tbody className="divide-y divide-slate-800/70">
               {FORECAST_ACCURACY_HISTORY.map((row) => (
-                <tr key={row.id} className="hover:bg-white/5 transition-colors">
+                <tr key={row.id}>
                   <td className="p-3 font-semibold text-white">{row.period}</td>
-                  <td className="p-3 text-[#dfd7ce]">{row.zoneName}</td>
-                  <td className="p-3 font-mono tabular-nums text-white/90">{row.forecastsEvaluated}</td>
-                  <td className="p-3 font-mono tabular-nums text-[#d6e9f7] whitespace-nowrap">±{row.meanAbsErrorDays} days</td>
-                  <td className="p-3 font-mono tabular-nums font-bold text-[#8ec5e8]">{row.onTimeHitRatePct}%</td>
+                  <td className="p-3 text-slate-300">{row.zoneName}</td>
+                  <td className="p-3 font-mono text-slate-200">{row.forecastsEvaluated}</td>
+                  <td className="p-3 font-mono text-cyan-300">±{row.meanAbsErrorDays} days</td>
+                  <td className="p-3 font-mono font-bold text-emerald-300">{row.onTimeHitRatePct}%</td>
                   <td className="p-3">
-                    <span className={`text-xs font-semibold whitespace-nowrap ${
-                      row.dataSufficiency === 'Verified Sample' ? 'text-[#8ec5e8]' : 'text-[#f6d48f]'
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      row.dataSufficiency === 'Verified Sample'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                     }`}>
                       {row.dataSufficiency}
                     </span>
                   </td>
-                  <td className="p-3 text-[#b5a89c]">{row.notes}</td>
+                  <td className="p-3 text-slate-400">{row.notes}</td>
                 </tr>
               ))}
             </tbody>
@@ -251,15 +253,15 @@ export const ForecastReportsView: React.FC<Props> = ({
   // Export History View (`fc-rep-history`)
   if (view === 'fc-rep-history') {
     return (
-      <div className="rounded-[26px] lg-glass overflow-x-auto">
-        <div className="px-4 py-3 border-b border-[#a39589]/25 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <History className="w-4 h-4 text-[#8ec5e8]" /> Forecast &amp; MIS Report Export History ({state.reportHistory.length})
+            <History className="w-4 h-4 text-emerald-400" /> Forecast &amp; MIS Report Export History ({state.reportHistory.length})
           </h3>
-          <span className="text-[11px] text-[#b5a89c]">PDF/Excel simulated locally · CSV downloads real tabular data</span>
+          <span className="text-[10px] text-slate-400">PDF/Excel simulated locally • CSV downloads real tabular data</span>
         </div>
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+          <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
             <tr>
               <th className="p-3">Report Name</th>
               <th className="p-3">Format</th>
@@ -269,16 +271,16 @@ export const ForecastReportsView: React.FC<Props> = ({
               <th className="p-3">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#a39589]/15">
+          <tbody className="divide-y divide-slate-800/70">
             {state.reportHistory.map((h) => (
-              <tr key={h.id} className="hover:bg-white/5 transition-colors">
+              <tr key={h.id}>
                 <td className="p-3 font-semibold text-white">{h.reportName}</td>
-                <td className="p-3 font-mono text-[#d6e9f7]">{h.format}</td>
-                <td className="p-3 text-[#dfd7ce]">{h.generatedBy}</td>
-                <td className="p-3 font-mono tabular-nums text-[#b5a89c] whitespace-nowrap">{h.generatedAt}</td>
-                <td className="p-3 text-[#dfd7ce]">{h.scope} ({h.rows} rows)</td>
+                <td className="p-3 font-mono text-cyan-300">{h.format}</td>
+                <td className="p-3 text-slate-300">{h.generatedBy}</td>
+                <td className="p-3 font-mono text-slate-400">{h.generatedAt}</td>
+                <td className="p-3 text-slate-300">{h.scope} ({h.rows} rows)</td>
                 <td className="p-3">
-                  <span className="text-xs font-semibold text-[#8ec5e8] whitespace-nowrap">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                     {h.status}
                   </span>
                 </td>
@@ -301,52 +303,52 @@ export const ForecastReportsView: React.FC<Props> = ({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {displayedCatalog.map((r) => {
           const active = r.id === activeReport.id;
           return (
             <div
               key={r.id}
               onClick={() => setSelectedReportId(r.id)}
-              className={`p-4 rounded-2xl border cursor-pointer transition-colors space-y-2 ${
+              className={`p-4 rounded-xl border cursor-pointer transition-colors space-y-2 ${
                 active
-                  ? 'lg-glass border-[#8ec5e8]/55'
-                  : 'lg-glass hover:border-[#f6d48f]/45'
+                  ? 'bg-emerald-950/25 border-emerald-500/50'
+                  : 'bg-slate-900 border-slate-800 hover:border-slate-700'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono font-bold text-[#d6e9f7]">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300">
                   {r.code}
                 </span>
-                <span className="text-[11px] text-[#b5a89c]">{r.scopeLabel} · {r.rowCount} rows</span>
+                <span className="text-[10px] text-slate-400">{r.scopeLabel} • {r.rowCount} rows</span>
               </div>
               <div className="text-xs font-bold text-white">{r.title}</div>
-              <p className="text-[11px] text-[#dfd7ce]">{r.description}</p>
+              <p className="text-[11px] text-slate-400">{r.description}</p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleExport(r, 'PDF');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg lg-tile hover:border-[#e86a38]/45 text-[11px] font-semibold text-white"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-950 border border-slate-700 hover:border-slate-500 text-[10px] font-semibold text-slate-200"
                 >
-                  <FileText className="w-3 h-3 text-[#e86a38]" /> PDF (Sim)
+                  <FileText className="w-3 h-3 text-rose-300" /> PDF (Sim)
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleExport(r, 'Excel');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg lg-tile hover:border-[#8ec5e8]/45 text-[11px] font-semibold text-white"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-950 border border-slate-700 hover:border-slate-500 text-[10px] font-semibold text-slate-200"
                 >
-                  <FileSpreadsheet className="w-3 h-3 text-[#8ec5e8]" /> Excel (Sim)
+                  <FileSpreadsheet className="w-3 h-3 text-emerald-300" /> Excel (Sim)
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleExport(r, 'CSV');
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#5a89ad]/25 border border-[#8ec5e8]/45 text-[11px] font-semibold text-[#8ec5e8] hover:bg-[#5a89ad]/35"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-600/20 border border-emerald-500/40 text-[10px] font-semibold text-emerald-300"
                 >
                   <Download className="w-3 h-3" /> CSV
                 </button>
@@ -357,34 +359,34 @@ export const ForecastReportsView: React.FC<Props> = ({
       </div>
 
       {/* Interactive Report Table Preview */}
-      <div className="rounded-[26px] lg-glass overflow-x-auto">
-        <div className="px-4 py-3 border-b border-[#a39589]/25 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-white">
               Live Preview: {activeReport.title}
             </h4>
-            <div className="text-[11px] text-[#b5a89c]">
+            <div className="text-[10px] text-slate-400">
               Showing {preview.rows.length} filtered rows sourced from authoritative MIS &amp; Forecast rollups ({SCHOOL_SITES.length} representative sites)
             </div>
           </div>
           <button
             onClick={() => handleExport(activeReport, 'CSV')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl lg-primary-btn text-xs font-semibold whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" /> Download CSV
           </button>
         </div>
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+          <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
             <tr>
               {preview.headers.map((h) => <th key={h} className="p-3">{h}</th>)}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#a39589]/15">
+          <tbody className="divide-y divide-slate-800/70">
             {preview.rows.slice(0, 12).map((row, rIdx) => (
-              <tr key={rIdx} className="hover:bg-white/5 transition-colors">
+              <tr key={rIdx}>
                 {row.map((cell, cIdx) => (
-                  <td key={cIdx} className="p-3 text-white/90 font-mono text-[11px]">
+                  <td key={cIdx} className="p-3 text-slate-200 font-mono text-[11px]">
                     {String(cell)}
                   </td>
                 ))}

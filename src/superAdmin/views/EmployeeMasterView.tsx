@@ -75,8 +75,8 @@ const STATUS_STYLE: Record<EmploymentStatus, string> = {
   Inactive: 'bg-slate-700/70 text-slate-300 border border-slate-600/40',
   'On Leave': 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
   Suspended: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
-  Resigned: 'bg-[#a39589]/15 text-[#b5a89c] border border-[#a39589]/30',
-  Terminated: 'bg-[#e86a38]/20 text-[#f09067] border border-[#e86a38]/40',
+  Resigned: 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
+  Terminated: 'bg-red-950/70 text-red-300 border border-red-500/40',
 };
 
 const SAMPLE_BULK_CSV = `FullName,Email,Phone,DeptCode,DesigCode,Location,JoiningDate,Status

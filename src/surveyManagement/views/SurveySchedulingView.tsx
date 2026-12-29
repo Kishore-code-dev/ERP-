@@ -103,20 +103,20 @@ export const SurveySchedulingView: React.FC<Props> = ({ state, onUpdateSurveySta
       ) : (
         <div className="p-5 rounded-xl bg-slate-900 border border-slate-800">
           <div className="text-xs text-slate-400 mb-3">Simulated Geographical Proximity Pin Map (Registered School Coordinates)</div>
-          <svg viewBox="0 0 640 280" className="w-full h-72 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
-            <rect x="0" y="0" width="640" height="280" fill="#0a0908" />
+          <svg viewBox="0 0 640 280" className="w-full h-72 rounded-xl bg-slate-950 border border-slate-800">
+            <rect x="0" y="0" width="640" height="280" fill="#020617" />
             {[1, 2, 3, 4, 5].map((i) => (
-              <line key={`h${i}`} x1="0" y1={i * 48} x2="640" y2={i * 48} stroke="#3a3027" strokeDasharray="4 4" />
+              <line key={`h${i}`} x1="0" y1={i * 48} x2="640" y2={i * 48} stroke="#1e293b" strokeDasharray="4 4" />
             ))}
             {items.map((s) => {
               const x = 60 + ((s.registeredLng - 76) / 8) * 520;
               const y = 250 - ((s.registeredLat - 9) / 9) * 210;
-              const color = s.gpsCheck.mismatchFlag ? '#e86a38' : s.status === 'Approved' ? '#8ec5e8' : '#d6e9f7';
+              const color = s.gpsCheck.mismatchFlag ? '#f43f5e' : s.status === 'Approved' ? '#10b981' : '#3b82f6';
               return (
                 <g key={s.id}>
                   <circle cx={x} cy={y} r="10" fill={color} fillOpacity="0.22" stroke={color} strokeWidth="2" />
                   <circle cx={x} cy={y} r="3.5" fill={color} />
-                  <text x={x + 12} y={y + 4} fill="#f5efe6" fontSize="10" fontWeight="600">
+                  <text x={x + 12} y={y + 4} fill="#e2e8f0" fontSize="10" fontWeight="600">
                     {s.district}: {s.schoolName.split(',')[0]}
                   </text>
                 </g>

@@ -27,9 +27,9 @@ export const TICKET_WORKFLOW: TicketStatus[] = [
 ];
 
 export const VELVET_THEMES: { id: VelvetTheme; label: string; bar: string; accent: string; badge: string }[] = [
-  { id: 'emerald-velvet', label: 'Botel Green Velvet', bar: 'border-[#5a89ad]/40 bg-[#0f0c0a]', accent: 'bg-[#3e6787] hover:bg-[#5a89ad]', badge: 'text-[#a3c8e3] bg-[#5a89ad]/15 border-[#5a89ad]/30' },
-  { id: 'copper-velvet', label: 'Copper Sunset Velvet', bar: 'border-[#c97834]/40 bg-[#0a0908]', accent: 'bg-[#c97834] hover:bg-[#e39a4b]', badge: 'text-[#f6d48f] bg-[#c97834]/15 border-[#c97834]/30' },
-  { id: 'royal-velvet', label: 'Obsidian Taupe Velvet', bar: 'border-[#a39589]/40 bg-[#14110f]', accent: 'bg-[#3a3027] hover:bg-[#241e19]', badge: 'text-[#d6e9f7] bg-[#a39589]/15 border-[#a39589]/30' },
+  { id: 'emerald-velvet', label: 'Emerald Green Velvet', bar: 'border-emerald-500/40 bg-[#071815]', accent: 'bg-emerald-600 hover:bg-emerald-500', badge: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30' },
+  { id: 'copper-velvet', label: 'Copper Rust Velvet', bar: 'border-amber-600/40 bg-[#1a110b]', accent: 'bg-amber-700 hover:bg-amber-600', badge: 'text-amber-300 bg-amber-500/15 border-amber-500/30' },
+  { id: 'royal-velvet', label: 'Royal Purple Velvet', bar: 'border-purple-500/40 bg-[#140d1e]', accent: 'bg-purple-600 hover:bg-purple-500', badge: 'text-purple-300 bg-purple-500/15 border-purple-500/30' },
 ];
 
 const ALL_TABS: MaintTab[] = ['dashboard', 'tickets', 'pm', 'work-orders', 'equipment', 'spares', 'iot', 'verify', 'warranty', 'expenses', 'calendar', 'reports'];

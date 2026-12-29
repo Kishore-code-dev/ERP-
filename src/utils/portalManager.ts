@@ -286,11 +286,11 @@ export function registerNewPortal(
     activeUsersCount: 1,
     status: portalInput.status || 'active',
     theme: {
-      primary: '#d6e9f7',
-      badgeBg: 'bg-[#d6e9f7]/15',
-      badgeText: 'text-[#d6e9f7]',
-      borderAccent: 'border-[#d6e9f7]/35',
-      gradient: 'from-[#182736] to-[#22364a]',
+      primary: '#3b82f6',
+      badgeBg: 'bg-blue-500/10',
+      badgeText: 'text-blue-400',
+      borderAccent: 'border-blue-500/30',
+      gradient: 'from-blue-600 to-indigo-600',
     },
     modules: initialModules,
     kpis: [

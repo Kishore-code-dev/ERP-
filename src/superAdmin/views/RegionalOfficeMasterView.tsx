@@ -610,7 +610,7 @@ export const RegionalOfficeMasterView: React.FC<Props> = ({
                 tone: dashboard.officesWithoutManager > 0 ? 'text-amber-300' : 'text-slate-300',
                 clickable: true,
               },
-              { label: 'Districts Managed', value: dashboard.districtsManaged, tone: 'text-[#e39a4b]' },
+              { label: 'Districts Managed', value: dashboard.districtsManaged, tone: 'text-purple-300' },
             ].map((k) =>
               k.clickable ? (
                 <button

@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Layers,
   Search,
   Bell,
   PlusCircle,
@@ -10,11 +11,9 @@ import {
   Shield,
   Command,
   LogOut,
-  Layers,
 } from 'lucide-react';
 import { Portal, UserRole, ApprovalItem } from '../types/portal';
 import { PortalUserAccount } from '../auth/portalAuth';
-import { WaveLogoMark } from '../auth/UnifiedLoginGate';
 
 interface HeaderProps {
   portals: Portal[];
@@ -55,59 +54,64 @@ export const Header: React.FC<HeaderProps> = ({
   const [portalDropdownOpen, setPortalDropdownOpen] = React.useState(false);
 
   const pendingCount = pendingApprovals.filter((a) => a.status === 'pending').length;
-  const displayName = authUser ? authUser.name : currentUserRole.name;
-  const initials =
-    displayName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'EN';
 
   return (
-    <header className="fixed top-[max(0.75rem,env(safe-area-inset-top))] inset-x-0 z-40 w-full px-3 sm:px-5 lg:px-7 xl:px-8 pointer-events-none text-white">
-      <div className="relative w-full pointer-events-auto rounded-[28px] sm:rounded-[30px] px-3 sm:px-5">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 rounded-[28px] sm:rounded-[30px] overflow-hidden lg-bar pointer-events-none"
-        />
-        <div className="relative z-10 flex items-center justify-between h-[52px] sm:h-[60px] gap-2 sm:gap-4">
-          {/* Left Brand & Active Portal Chip */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+    <header className="sticky top-0 z-40 w-full bg-slate-900/95 backdrop-blur border-b border-slate-800 text-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-3">
+          {/* Left Brand & Centerline Badge */}
+          <div className="flex items-center gap-3">
             <button
               onClick={onGoToHub}
-              className="flex items-center gap-2 sm:gap-2.5 text-left group transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 text-left group transition-all"
               title="Return to Master Centerline Hub"
             >
-              <WaveLogoMark className="w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform" />
-              <span className="font-display font-bold text-[15px] sm:text-lg tracking-tight text-white">
-                OmniCenter
-              </span>
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
+                <Layers className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-bold text-base tracking-tight text-white group-hover:text-blue-300 transition-colors">
+                    OmniCenter
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                    Centerline
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 hidden sm:block">
+                  Enterprise Multi-Portal Suite
+                </p>
+              </div>
             </button>
 
-            <div className="h-5 w-px bg-white/22 hidden md:block shrink-0" />
+            {/* Separator */}
+            <div className="h-6 w-px bg-slate-700/60 hidden md:block" />
 
-            {/* Current Portal Switcher Chip */}
-            <div className="relative hidden md:block shrink-0">
+            {/* Current Portal Indicator & Switcher Button */}
+            <div className="relative hidden md:block">
               <button
                 onClick={() => setPortalDropdownOpen(!portalDropdownOpen)}
-                className="flex items-center gap-2 px-3.5 h-9 lg-chip text-xs font-medium text-white hover:bg-black/55 hover:border-white/35 transition-colors whitespace-nowrap"
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+                  !isHubView && currentPortal
+                    ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:border-slate-600'
+                    : 'bg-blue-950/40 border-blue-500/40 text-blue-300 hover:bg-blue-950/60'
+                }`}
                 aria-expanded={portalDropdownOpen}
                 aria-haspopup="true"
               >
-                <Building2 className="w-3.5 h-3.5 text-[#fff1d0] shrink-0" />
-                <span className="max-w-[190px] truncate">
+                <Building2 className="w-3.5 h-3.5 text-blue-400" />
+                <span className="max-w-[160px] truncate">
                   {isHubView || !currentPortal ? 'Master Centerline Hub' : currentPortal.name}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-white/75 shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
 
               {portalDropdownOpen && (
                 <div
-                  className="absolute left-0 mt-3 w-[min(18rem,calc(100vw-1.5rem))] rounded-[26px] lg-glass p-2.5 z-50"
+                  className="absolute left-0 mt-2 w-72 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
                   onMouseLeave={() => setPortalDropdownOpen(false)}
                 >
-                  <div className="text-[11px] font-semibold text-white/80 px-3 py-1.5 tracking-wide">
+                  <div className="text-[11px] font-semibold text-slate-400 px-3 py-1.5 uppercase tracking-wider">
                     Select Active Portal ({portals.length})
                   </div>
                   <button
@@ -115,25 +119,25 @@ export const Header: React.FC<HeaderProps> = ({
                       onGoToHub();
                       setPortalDropdownOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs font-medium text-left transition-colors ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
                       isHubView
-                        ? 'lg-active-pill font-semibold'
-                        : 'text-white/90 hover:bg-white/12'
+                        ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30'
+                        : 'text-slate-300 hover:bg-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-[#fff1d0]" />
+                      <Layers className="w-4 h-4 text-blue-400" />
                       <div>
                         <div className="font-semibold">Master Centerline Hub</div>
-                        <div className="text-[10px] text-white/70">All Enterprise Portals</div>
+                        <div className="text-[10px] text-slate-400">All Enterprise Portals</div>
                       </div>
                     </div>
-                    {isHubView && <CheckCircle2 className="w-3.5 h-3.5 text-[#fff1d0]" />}
+                    {isHubView && <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />}
                   </button>
 
-                  <div className="my-2 border-t border-white/18" />
+                  <div className="my-1.5 border-t border-slate-800" />
 
-                  <div className="max-h-60 overflow-y-auto space-y-1 p-1 rounded-2xl lg-tile">
+                  <div className="max-h-60 overflow-y-auto space-y-1">
                     {portals.map((p) => {
                       const isActive = !isHubView && currentPortal?.id === p.id;
                       return (
@@ -143,33 +147,33 @@ export const Header: React.FC<HeaderProps> = ({
                             onSelectPortal(p);
                             setPortalDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-left transition-colors ${
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left transition-colors ${
                             isActive
-                              ? 'lg-active-pill font-semibold'
-                              : 'text-white/90 hover:bg-white/12'
+                              ? 'bg-blue-600/20 text-blue-200 border border-blue-500/30 font-semibold'
+                              : 'text-slate-300 hover:bg-slate-800'
                           }`}
                         >
                           <div className="flex items-center gap-2 truncate">
-                            <span className="text-[10px] font-mono text-[#fff1d0] shrink-0">
+                            <span className="text-[10px] font-mono px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                               {p.code}
                             </span>
                             <span className="truncate">{p.name}</span>
                           </div>
-                          <span className="text-[10px] text-white/70 ml-1 shrink-0 font-mono">
-                            {p.modules.length}m
+                          <span className="text-[10px] text-slate-400 ml-1">
+                            {p.modules.length} mods
                           </span>
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="mt-2 pt-2 border-t border-white/18 flex items-center justify-between">
+                  <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between">
                     <button
                       onClick={() => {
                         setPortalDropdownOpen(false);
                         onOpenSwitcherModal();
                       }}
-                      className="text-[11px] text-white/90 hover:text-white font-medium px-2 py-1 whitespace-nowrap"
+                      className="text-[11px] text-blue-400 hover:text-blue-300 font-medium px-2 py-1"
                     >
                       View All Portals Grid
                     </button>
@@ -178,9 +182,9 @@ export const Header: React.FC<HeaderProps> = ({
                         setPortalDropdownOpen(false);
                         onOpenRegisterModal();
                       }}
-                      className="text-[11px] lg-primary-btn font-semibold px-3 py-1 rounded-full whitespace-nowrap"
+                      className="text-[11px] bg-blue-600 hover:bg-blue-500 text-white font-medium px-2.5 py-1 rounded-md"
                     >
-                      Register Portal
+                      + Register Portal
                     </button>
                   </div>
                 </div>
@@ -188,54 +192,45 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Center: Recessed Spatial Search Capsule */}
+          {/* Center: Command Palette Trigger / Global Search */}
           <div className="flex-1 max-w-md mx-2 hidden sm:block">
             <button
               onClick={onOpenCommandPalette}
-              className="w-full flex items-center justify-between px-4 h-9 rounded-full lg-chip text-xs text-white/85 hover:text-white hover:bg-black/55 transition-colors"
+              className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-lg bg-slate-800/70 border border-slate-700/80 text-xs text-slate-400 hover:border-slate-600 hover:text-slate-200 transition-all shadow-inner"
             >
-              <div className="flex items-center gap-2 truncate">
-                <Search className="w-3.5 h-3.5 text-white/90 shrink-0" />
-                <span className="truncate">Jump to portal, module, or metric...</span>
+              <div className="flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-slate-400" />
+                <span>Jump to portal, module, or metric...</span>
               </div>
-              <div className="flex items-center gap-1 font-mono text-[10px] bg-white/16 px-1.5 py-0.5 rounded-full text-white border border-white/25 shrink-0">
+              <div className="flex items-center gap-1 font-mono text-[10px] bg-slate-700/60 px-1.5 py-0.5 rounded text-slate-300 border border-slate-600/50">
                 <Command className="w-2.5 h-2.5" /> K
               </div>
             </button>
           </div>
 
-          {/* Right Action Circular Tool Buttons & Profile */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Quick Search Button for Mobile */}
-            <button
-              onClick={onOpenCommandPalette}
-              className="w-9 h-9 rounded-full lg-tool text-white flex items-center justify-center sm:hidden shrink-0"
-              aria-label="Search portals, modules, or metrics"
-              title="Search"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
+          {/* Right Action Icons & Controls */}
+          <div className="flex items-center gap-2.5">
+            {/* Quick Register Portal Button (Super Admin / full access) */}
             {(!authUser || authUser.allowedPortals.includes('*')) && (
               <button
                 onClick={onOpenRegisterModal}
-                className="hidden lg:flex items-center gap-1.5 px-3.5 h-9 rounded-full lg-primary-btn text-xs font-semibold whitespace-nowrap shrink-0"
+                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition-all active:scale-95"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Register Portal</span>
               </button>
             )}
 
-            {/* Central Governance Approvals Inbox */}
+            {/* Central Governance Approvals Inbox Button */}
             <button
               onClick={onToggleApprovals}
-              className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full lg-tool text-white flex items-center justify-center shrink-0"
+              className="relative p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors"
               aria-label="Central Enterprise Approvals Inbox"
               title="Central Enterprise Approvals Inbox"
             >
               <Bell className="w-4 h-4" />
               {pendingCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e86a38] text-[10px] font-bold text-white ring-2 ring-[#0a0908]">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-slate-900">
                   {pendingCount}
                 </span>
               )}
@@ -244,45 +239,47 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Switcher Button for Mobile */}
             <button
               onClick={onOpenSwitcherModal}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full lg-tool text-white flex items-center justify-center md:hidden shrink-0"
+              className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 md:hidden"
               aria-label="Open Portals Switcher"
               title="Open Portals Switcher"
             >
               <Sliders className="w-4 h-4" />
             </button>
 
-            {/* User Profile & Role Switcher */}
+            {/* Role Switcher Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className="flex items-center gap-2 p-1 xl:pl-1.5 xl:pr-3 rounded-full lg-tool"
+                className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all"
                 aria-expanded={roleDropdownOpen}
                 aria-haspopup="true"
               >
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#fff5dc] via-[#f6d48f] to-[#c97834] text-[#090807] shadow-[0_2px_10px_rgba(246,212,143,0.35)] flex items-center justify-center text-[11px] font-bold shrink-0">
-                  {initials}
-                </div>
+                <img
+                  src={currentUserRole.avatar}
+                  alt={currentUserRole.name}
+                  className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-600"
+                />
                 <div className="text-left hidden xl:block">
-                  <div className="text-xs font-semibold text-white leading-tight whitespace-nowrap">
-                    {displayName}
+                  <div className="text-xs font-semibold text-slate-200 leading-tight">
+                    {authUser ? authUser.name : currentUserRole.name}
                   </div>
-                  <div className="text-[10px] text-white/75 leading-tight whitespace-nowrap">
+                  <div className="text-[10px] text-slate-400 leading-tight">
                     {authUser ? authUser.title : currentUserRole.title}
                   </div>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-white/75 hidden xl:block" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden xl:block" />
               </button>
 
               {roleDropdownOpen && (
                 <div
-                  className="absolute right-0 mt-3 w-[min(16.5rem,calc(100vw-1.5rem))] rounded-[26px] lg-glass p-2.5 z-50"
+                  className="absolute right-0 mt-2 w-64 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
                   onMouseLeave={() => setRoleDropdownOpen(false)}
                 >
-                  <div className="text-[11px] font-semibold text-white/80 px-3 py-1.5 tracking-wide flex items-center justify-between">
+                  <div className="text-[11px] font-semibold text-slate-400 px-3 py-1.5 uppercase tracking-wider flex items-center justify-between">
                     <span>Active Executive Role</span>
-                    <Shield className="w-3 h-3 text-[#fff1d0]" />
+                    <Shield className="w-3 h-3 text-slate-500" />
                   </div>
-                  <div className="space-y-1 p-1 rounded-2xl lg-tile">
+                  <div className="space-y-1">
                     {allRoles.map((role) => {
                       const isCurrent = role.id === currentUserRole.id;
                       return (
@@ -292,20 +289,22 @@ export const Header: React.FC<HeaderProps> = ({
                             onSelectRole(role);
                             setRoleDropdownOpen(false);
                           }}
-                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs transition-colors ${
+                          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs transition-colors ${
                             isCurrent
-                              ? 'lg-active-pill font-medium'
-                              : 'text-white/90 hover:bg-white/12'
+                              ? 'bg-blue-600/20 text-blue-200 border border-blue-500/30 font-medium'
+                              : 'text-slate-300 hover:bg-slate-800'
                           }`}
                         >
-                          <div className="w-6 h-6 rounded-full bg-white/18 border border-white/30 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-                            {role.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
-                          </div>
+                          <img
+                            src={role.avatar}
+                            alt={role.name}
+                            className="w-6 h-6 rounded-full object-cover"
+                          />
                           <div className="flex-1 truncate">
-                            <div className="font-semibold text-white truncate">{role.name}</div>
-                            <div className="text-[10px] text-white/70 truncate">{role.title}</div>
+                            <div className="font-semibold text-slate-200 truncate">{role.name}</div>
+                            <div className="text-[10px] text-slate-400 truncate">{role.title}</div>
                           </div>
-                          {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-[#fff1d0] shrink-0" />}
+                          {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />}
                         </button>
                       );
                     })}
@@ -317,9 +316,8 @@ export const Header: React.FC<HeaderProps> = ({
             {onSignOut && (
               <button
                 onClick={onSignOut}
-                className="flex items-center justify-center gap-1.5 w-9 sm:w-auto sm:px-3.5 h-9 rounded-full lg-tool hover:bg-[#e86a38]/30 hover:border-[#f09067]/55 text-white text-xs font-medium whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition-colors"
                 title="Sign out of OmniCenter"
-                aria-label="Sign Out"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>

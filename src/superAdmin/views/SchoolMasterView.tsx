@@ -38,7 +38,7 @@ const UDISE_BADGE: Record<UdiseStatus, string> = {
   Mapped: 'bg-blue-500/15 text-blue-300',
   'Pending Verification': 'bg-amber-500/15 text-amber-300',
   Unmapped: 'bg-slate-700/60 text-slate-300',
-  Duplicate: 'bg-[#c97834]/15 text-[#e39a4b]',
+  Duplicate: 'bg-purple-500/15 text-purple-300',
   Invalid: 'bg-rose-500/15 text-rose-300',
 };
 
@@ -353,7 +353,7 @@ export const SchoolMasterView: React.FC<Props> = ({
                 ['Pending Verification', stats.udisePending, 'bg-amber-500'],
                 ['Unmapped', stats.udiseUnmapped, 'bg-slate-500'],
                 ['Invalid', stats.udiseInvalid, 'bg-rose-500'],
-                ['Duplicate', stats.udiseDuplicate, 'bg-[#c97834]'],
+                ['Duplicate', stats.udiseDuplicate, 'bg-purple-500'],
               ] as [string, number, string][]).map(([label, val, bar]) => (
                 <div key={label} className="flex items-center gap-3 text-[11px]">
                   <span className="w-32 text-slate-300">{label}</span>
@@ -374,7 +374,7 @@ export const SchoolMasterView: React.FC<Props> = ({
                 ['Verified Coordinates', stats.gpsVerified, 'bg-emerald-500'],
                 ['Pending Verification', stats.total - stats.gpsVerified - stats.gpsMissing - stats.gpsDuplicate - stats.gpsSuspicious, 'bg-blue-500'],
                 ['Missing GPS', stats.gpsMissing, 'bg-rose-500'],
-                ['Duplicate Coords', stats.gpsDuplicate, 'bg-[#c97834]'],
+                ['Duplicate Coords', stats.gpsDuplicate, 'bg-purple-500'],
                 ['Suspicious / Out-of-bounds', stats.gpsSuspicious, 'bg-amber-500'],
               ] as [string, number, string][]).map(([label, val, bar]) => (
                 <div key={label} className="flex items-center gap-3 text-[11px]">

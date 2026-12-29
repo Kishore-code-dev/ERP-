@@ -52,9 +52,9 @@ export const ApplicationSettingsView: React.FC<Props> = ({
   };
 
   const themes: { id: EnilTheme; label: string; desc: string; swatch: string }[] = [
-    { id: 'enil-emerald', label: 'Botel Green Velvet', desc: 'Deep Botel & Field green accent palette for solar sustainability consoles.', swatch: 'bg-[#0f0c0a] border-[#8ec5e8]' },
-    { id: 'enil-slate', label: 'Copper Sunset Velvet', desc: 'Warm copper & obsidian contrast theme for operations & field hubs.', swatch: 'bg-[#0a0908] border-[#c97834]' },
-    { id: 'enil-midnight', label: 'Obsidian Taupe Velvet', desc: 'Executive taupe & ice-blue dark shell for governance reviews.', swatch: 'bg-[#14110f] border-[#a39589]' },
+    { id: 'enil-emerald', label: 'Emerald Green Velvet', desc: 'Deep emerald accent palette for solar sustainability consoles.', swatch: 'bg-[#071f1a] border-emerald-400' },
+    { id: 'enil-slate', label: 'Copper Rust Velvet', desc: 'Warm copper-slate contrast theme for operations & field hubs.', swatch: 'bg-[#211512] border-orange-400' },
+    { id: 'enil-midnight', label: 'Royal Purple Velvet', desc: 'Executive indigo-purple midnight shell for governance reviews.', swatch: 'bg-[#130f26] border-purple-400' },
   ];
 
   const langs: { code: SupportedLanguage; label: string; native: string }[] = [

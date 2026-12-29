@@ -78,43 +78,42 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
 
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 lg-glass rounded-2xl px-4 py-3">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2"><Bell className="w-4 h-4 text-[#f6d48f]" /> Executive Alerts &amp; Notifications ({visible.length})</h3>
-          <span className="text-[11px] text-[#b5a89c]">Role-scoped visibility active ({state.role})</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2"><Bell className="w-4 h-4 text-amber-400" /> Executive Alerts &amp; Notifications ({visible.length})</h3>
+          <span className="text-[10px] text-slate-400">Role-scoped visibility active ({state.role})</span>
         </div>
 
         {visible.length === 0 ? (
-          <div className="p-8 rounded-[26px] lg-glass text-center text-xs text-[#b5a89c]">
+          <div className="p-8 rounded-xl bg-slate-900 border border-slate-800 text-center text-xs text-slate-400">
             No alerts match this filter for your current role scope.
           </div>
         ) : (
           <div className="space-y-2.5">
             {visible.map((a) => (
-              <div key={a.id} className={`p-4 rounded-2xl lg-glass flex flex-col md:flex-row md:items-center justify-between gap-3 ${!a.acknowledged && a.severity === 'Critical' ? 'border-[#e86a38]/45' : ''}`}>
+              <div key={a.id} className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-3 ${a.acknowledged ? 'bg-slate-900/60 border-slate-800' : a.severity === 'Critical' ? 'bg-rose-950/25 border-rose-500/40' : 'bg-slate-900 border-slate-800'}`}>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-[11px] font-bold uppercase ${
-                      a.severity === 'Critical' ? 'text-[#e86a38]'
-                      : a.severity === 'High' ? 'text-[#f6d48f]'
-                      : 'text-[#d6e9f7]'
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      a.severity === 'Critical' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                      : a.severity === 'High' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-sky-500/20 text-sky-300 border-sky-500/40'
                     }`}>{a.severity}</span>
-                    <span className="text-[#8b8178]">·</span>
                     <span className="text-xs font-bold text-white">{a.title}</span>
-                    <span className="text-[11px] text-[#b5a89c]">· {a.category}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{a.category}</span>
                   </div>
-                  <p className="text-xs text-[#dfd7ce]">{a.detail}</p>
-                  <div className="text-[11px] text-[#b5a89c]">{a.department} · {a.location} · Ref: <span className="font-mono">{a.sourceRef}</span> · {a.timestamp}</div>
+                  <p className="text-xs text-slate-300">{a.detail}</p>
+                  <div className="text-[10px] text-slate-400">{a.department} • {a.location} • Ref: <span className="font-mono">{a.sourceRef}</span> • {a.timestamp}</div>
                 </div>
                 <div className="shrink-0">
                   {a.acknowledged ? (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8ec5e8] whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Ack by {a.acknowledgedBy}
                     </span>
                   ) : (
                     <button
                       disabled={!canAck}
                       onClick={() => onAckAlert(a.id)}
-                      className="px-3.5 py-1.5 rounded-xl lg-primary-btn disabled:opacity-45 text-xs font-semibold whitespace-nowrap"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-semibold"
                     >
                       Acknowledge
                     </button>
@@ -164,22 +163,22 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
 
     return (
       <div className="space-y-4">
-        <div className="px-4 py-2.5 rounded-2xl lg-glass text-xs text-[#f6d48f] flex items-center gap-2">
+        <div className="px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center gap-2">
           <MailWarning className="w-4 h-4 shrink-0" />
-          <span>Automated email distribution is configurable only and <strong className="text-white">not connected</strong> to an active mail service in this UI prototype.</span>
+          Automated email distribution is configurable only and <strong>not connected</strong> to an active mail service in this UI prototype.
         </div>
 
-        <div className="p-5 rounded-[26px] lg-glass space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2"><Plus className="w-4 h-4 text-[#8ec5e8]" /> Custom Report Builder</h3>
+        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-4">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-400" /> Custom Report Builder</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Template Name</span><input value={tplName} onChange={(e) => setTplName(e.target.value)} placeholder="e.g., South Zone Weekly MIS" className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white" /></label>
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Group By</span><select value={tplGroup} onChange={(e) => setTplGroup(e.target.value as CustomReportTemplate['groupBy'])} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"><option>State</option><option>Zone</option><option>District</option><option>School</option><option>Status</option></select></label>
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Sort Order</span><select value={tplSort} onChange={(e) => setTplSort(e.target.value as CustomReportTemplate['sortBy'])} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"><option>Progress Desc</option><option>Delay Desc</option><option>Capacity Desc</option><option>Name Asc</option></select></label>
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Layout</span><select value={tplLayout} onChange={(e) => setTplLayout(e.target.value as CustomReportTemplate['layout'])} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"><option>Table + Chart</option><option>Table Only</option><option>Chart Summary</option></select></label>
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Template Name</span><input value={tplName} onChange={(e) => setTplName(e.target.value)} placeholder="e.g., South Zone Weekly MIS" className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" /></label>
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Group By</span><select value={tplGroup} onChange={(e) => setTplGroup(e.target.value as CustomReportTemplate['groupBy'])} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>State</option><option>Zone</option><option>District</option><option>School</option><option>Status</option></select></label>
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Sort Order</span><select value={tplSort} onChange={(e) => setTplSort(e.target.value as CustomReportTemplate['sortBy'])} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>Progress Desc</option><option>Delay Desc</option><option>Capacity Desc</option><option>Name Asc</option></select></label>
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Layout</span><select value={tplLayout} onChange={(e) => setTplLayout(e.target.value as CustomReportTemplate['layout'])} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>Table + Chart</option><option>Table Only</option><option>Chart Summary</option></select></label>
           </div>
 
           <div className="space-y-1.5 text-xs">
-            <div className="text-[#b5a89c] font-semibold">Select Source Modules</div>
+            <div className="text-slate-400 font-semibold">Select Source Modules</div>
             <div className="flex flex-wrap gap-2">
               {modChoices.map((m) => {
                 const locked = m === 'Finance' && !showFin;
@@ -189,23 +188,23 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                     key={m}
                     disabled={locked}
                     onClick={() => setTplModules((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))}
-                    className={`px-2.5 py-1 rounded-lg border font-medium whitespace-nowrap ${locked ? 'bg-[#0a0908]/40 border-[#a39589]/20 text-[#8b8178] cursor-not-allowed' : active ? 'bg-[#5a89ad]/30 border-[#8ec5e8]/50 text-[#8ec5e8]' : 'lg-tile text-[#dfd7ce] hover:text-white'}`}
+                    className={`px-2.5 py-1 rounded-md border font-medium ${locked ? 'bg-slate-950 border-slate-800 text-slate-600 cursor-not-allowed' : active ? 'bg-emerald-600/25 border-emerald-500/50 text-emerald-200' : 'bg-slate-950 border-slate-700 text-slate-300'}`}
                   >
-                    {locked ? 'Locked · ' : active ? '✓ ' : ''}{m}
+                    {locked ? '🔒 ' : active ? '✓ ' : ''}{m}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-3 border-t border-[#a39589]/25">
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Schedule Frequency</span><select value={tplFreq} onChange={(e) => setTplFreq(e.target.value as CustomReportTemplate['scheduleFreq'])} className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white"><option>None</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select></label>
-            <label className="space-y-1"><span className="text-[#b5a89c] font-semibold">Email Recipients (Config Only)</span><input value={tplEmailTo} onChange={(e) => setTplEmailTo(e.target.value)} placeholder="board@enil.example" className="w-full px-3 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-white" /></label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-800">
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Schedule Frequency</span><select value={tplFreq} onChange={(e) => setTplFreq(e.target.value as CustomReportTemplate['scheduleFreq'])} className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"><option>None</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select></label>
+            <label className="space-y-1"><span className="text-slate-400 font-semibold">Email Recipients (Config Only)</span><input value={tplEmailTo} onChange={(e) => setTplEmailTo(e.target.value)} placeholder="board@enil.example" className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" /></label>
             <div className="flex items-end gap-2">
-              <button onClick={() => setTplEmailOn((v) => !v)} className={`px-3 py-2 rounded-xl border font-semibold whitespace-nowrap ${tplEmailOn ? 'bg-[#f6d48f]/20 border-[#f6d48f]/45 text-[#f6d48f]' : 'lg-tile text-[#b5a89c]'}`}>
+              <button onClick={() => setTplEmailOn((v) => !v)} className={`px-3 py-2 rounded-lg border font-semibold ${tplEmailOn ? 'bg-amber-500/20 border-amber-500/40 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-400'}`}>
                 {tplEmailOn ? 'Email: Not Connected' : 'Enable Email Config'}
               </button>
-              <button onClick={handleSave} className="px-4 py-2 rounded-xl lg-primary-btn font-semibold whitespace-nowrap">Save Template</button>
+              <button onClick={handleSave} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Save Template</button>
             </div>
           </div>
         </div>
@@ -217,23 +216,23 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
   if (view === 'rep-templates' || view === 'rep-scheduled') {
     const list = view === 'rep-scheduled' ? state.templates.filter((t) => t.scheduleFreq !== 'None') : state.templates;
     return (
-      <div className="rounded-[26px] lg-glass overflow-x-auto">
-        <div className="px-4 py-3 border-b border-[#a39589]/25 flex items-center justify-between">
+      <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
           <h3 className="text-sm font-bold text-white">{view === 'rep-scheduled' ? 'Scheduled Reports Configuration' : 'Reusable Custom Report Templates'}</h3>
-          <span className="text-[11px] text-[#f6d48f]">Email delivery: Configurable (Not Connected)</span>
+          <span className="text-[10px] text-amber-300">Email delivery: Configurable (Not Connected)</span>
         </div>
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+          <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
             <tr><th className="p-3">Template</th><th className="p-3">Modules</th><th className="p-3">Group / Layout</th><th className="p-3">Schedule</th><th className="p-3">Email Status</th><th className="p-3 text-right">Export</th></tr>
           </thead>
-          <tbody className="divide-y divide-[#a39589]/15">
+          <tbody className="divide-y divide-slate-800/70">
             {list.map((t) => (
-              <tr key={t.id} className="hover:bg-white/5 transition-colors">
-                <td className="p-3 font-semibold text-white">{t.name}<div className="text-[11px] text-[#b5a89c] font-normal">By {t.createdBy} · {t.createdAt}</div></td>
-                <td className="p-3 text-[#dfd7ce]">{t.modules.join(', ')}</td>
-                <td className="p-3 text-[#dfd7ce]">{t.groupBy} · {t.layout}</td>
-                <td className="p-3 font-mono text-[#d6e9f7]">{t.scheduleFreq}</td>
-                <td className="p-3"><span className="text-[11px] font-semibold text-[#f6d48f] whitespace-nowrap">Not Connected</span></td>
+              <tr key={t.id}>
+                <td className="p-3 font-semibold text-white">{t.name}<div className="text-[10px] text-slate-400 font-normal">By {t.createdBy} • {t.createdAt}</div></td>
+                <td className="p-3 text-slate-300">{t.modules.join(', ')}</td>
+                <td className="p-3 text-slate-300">{t.groupBy} • {t.layout}</td>
+                <td className="p-3 font-mono text-cyan-300">{t.scheduleFreq}</td>
+                <td className="p-3"><span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-500/30">Not Connected</span></td>
                 <td className="p-3 text-right">
                   <button
                     onClick={() => {
@@ -241,7 +240,7 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                       onRecordExport(t.name, 'CSV', 26);
                       onNotify(`Exported CSV for "${t.name}".`, 'ok');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-white/15 border border-[#a39589]/35 text-white hover:bg-white/25 font-semibold whitespace-nowrap"
+                    className="px-2.5 py-1 rounded-md bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-semibold"
                   >
                     Export CSV
                   </button>
@@ -257,26 +256,21 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
   // Report History
   if (view === 'rep-history') {
     return (
-      <div className="rounded-[26px] lg-glass overflow-x-auto">
-        <div className="px-4 py-3 border-b border-[#a39589]/25"><h3 className="text-sm font-bold text-white">Report Generation &amp; Distribution History</h3></div>
+      <div className="rounded-xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div className="px-4 py-3 border-b border-slate-800"><h3 className="text-sm font-bold text-white">Report Generation &amp; Distribution History</h3></div>
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0a0908]/70 text-[11px] font-semibold text-[#b5a89c] border-b border-[#a39589]/25">
+          <thead className="bg-slate-950 text-[10px] uppercase text-slate-400 border-b border-slate-800">
             <tr><th className="p-3">Report</th><th className="p-3">Format</th><th className="p-3">Generated By</th><th className="p-3">Scope</th><th className="p-3">Rows</th><th className="p-3">Status</th></tr>
           </thead>
-          <tbody className="divide-y divide-[#a39589]/15">
+          <tbody className="divide-y divide-slate-800/70">
             {state.reportHistory.map((h) => (
-              <tr key={h.id} className="hover:bg-white/5 transition-colors">
-                <td className="p-3 font-semibold text-white">{h.reportName}<div className="text-[11px] text-[#b5a89c] font-mono font-normal">{h.generatedAt}</div></td>
-                <td className="p-3 font-mono text-[#d6e9f7]">{h.format}</td>
-                <td className="p-3 text-[#dfd7ce]">{h.generatedBy}</td>
-                <td className="p-3 text-[#dfd7ce]">{h.scope}</td>
-                <td className="p-3 font-mono tabular-nums text-white/90">{h.rows.toLocaleString('en-IN')}</td>
-                <td className="p-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8ec5e8] whitespace-nowrap">
-                    <CheckCircle2 className="w-3 h-3 shrink-0" />
-                    {h.status}
-                  </span>
-                </td>
+              <tr key={h.id}>
+                <td className="p-3 font-semibold text-white">{h.reportName}<div className="text-[10px] text-slate-400 font-mono font-normal">{h.generatedAt}</div></td>
+                <td className="p-3 font-mono text-cyan-300">{h.format}</td>
+                <td className="p-3 text-slate-300">{h.generatedBy}</td>
+                <td className="p-3 text-slate-300">{h.scope}</td>
+                <td className="p-3 font-mono text-slate-200">{h.rows.toLocaleString('en-IN')}</td>
+                <td className="p-3"><span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700">{h.status}</span></td>
               </tr>
             ))}
           </tbody>
@@ -312,30 +306,30 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search 17 standard MIS reports..."
-          className="px-3.5 py-2 rounded-xl bg-[#0a0908]/75 border border-[#a39589]/35 text-xs text-white w-full sm:w-72"
+          className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white w-full sm:w-72"
         />
-        <span className="text-[11px] text-[#b5a89c]">PDF / Excel / CSV export simulation · Respects role permissions</span>
+        <span className="text-[11px] text-slate-400">PDF / Excel / CSV export simulation • Respects role permissions</span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {reports.map((r) => {
           const locked = r.requiresFinancialAccess && !showFin;
           return (
-            <div key={r.id} className="p-4 rounded-2xl lg-glass flex flex-col justify-between gap-3">
+            <div key={r.id} className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-[#8ec5e8] font-bold">{r.code} · {r.category}</span>
-                  {locked && <Lock className="w-3.5 h-3.5 text-[#e86a38]" />}
+                  <span className="text-[10px] font-mono text-emerald-300 font-bold">{r.code} • {r.category}</span>
+                  {locked && <Lock className="w-3.5 h-3.5 text-rose-300" />}
                 </div>
                 <h4 className="text-sm font-bold text-white mt-1">{r.title}</h4>
-                <p className="text-[11px] text-[#dfd7ce] mt-1 leading-relaxed">{r.description}</p>
-                <div className="text-[11px] text-[#b5a89c] mt-2 font-mono">Rows: {r.rowCount.toLocaleString('en-IN')} · Updated {r.lastGenerated}</div>
+                <p className="text-[11px] text-slate-400 mt-1">{r.description}</p>
+                <div className="text-[10px] text-slate-500 mt-2">Rows: {r.rowCount.toLocaleString('en-IN')} • Updated {r.lastGenerated}</div>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#a39589]/20">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
                 <button
                   disabled={locked}
                   onClick={() => setPreviewReport(r)}
-                  className="text-xs font-semibold text-[#d6e9f7] hover:text-white disabled:text-[#8b8178]"
+                  className="text-[11px] font-semibold text-cyan-300 hover:text-cyan-200 disabled:text-slate-600"
                 >
                   {locked ? 'Restricted' : 'Preview'}
                 </button>
@@ -347,7 +341,7 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                       onRecordExport(r.title, 'CSV', r.rowCount);
                       onNotify(`Downloaded ${r.code}.csv`, 'ok');
                     }}
-                    className="p-1.5 rounded-lg lg-tile hover:bg-white/15 disabled:opacity-40 text-[#8ec5e8]"
+                    className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-emerald-300"
                     title="Export CSV"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -358,7 +352,7 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                       onRecordExport(r.title, 'Excel', r.rowCount);
                       onNotify(`Excel snapshot queued (demo) for ${r.title}.`, 'ok');
                     }}
-                    className="p-1.5 rounded-lg lg-tile hover:bg-white/15 disabled:opacity-40 text-[#d6e9f7]"
+                    className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sky-300"
                     title="Export Excel (Demo)"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -369,7 +363,7 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                       onRecordExport(r.title, 'PDF', r.rowCount);
                       onNotify(`PDF snapshot queued (demo) for ${r.title}.`, 'ok');
                     }}
-                    className="p-1.5 rounded-lg lg-tile hover:bg-white/15 disabled:opacity-40 text-[#f6d48f]"
+                    className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300"
                     title="Export PDF (Demo)"
                   >
                     <FileText className="w-3.5 h-3.5" />
@@ -382,24 +376,24 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
       </div>
 
       {previewReport && (
-        <div className="fixed inset-0 z-50 bg-[#0a0908]/75 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPreviewReport(null)}>
-          <div className="lg-glass rounded-[26px] max-w-lg w-full p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPreviewReport(null)}>
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-mono text-[#8ec5e8]">{previewReport.code}</div>
+                <div className="text-[10px] font-mono text-emerald-300">{previewReport.code}</div>
                 <h3 className="text-base font-bold text-white">{previewReport.title}</h3>
               </div>
-              <button onClick={() => setPreviewReport(null)} className="text-xs text-[#b5a89c] hover:text-white">Close</button>
+              <button onClick={() => setPreviewReport(null)} className="text-xs text-slate-400 hover:text-white">Close</button>
             </div>
-            <p className="text-xs text-[#dfd7ce]">{previewReport.description}</p>
-            <div className="p-3.5 rounded-2xl lg-tile text-[11px] text-[#b5a89c] space-y-1">
-              <div>Source Modules: <span className="text-white">{previewReport.sourceModules.join(', ')}</span></div>
-              <div>Scope Rows: <span className="font-mono text-[#d6e9f7]">{previewReport.rowCount.toLocaleString('en-IN')}</span></div>
-              <div>Role Access Check: <span className="text-[#8ec5e8]">Authorised ({state.role})</span></div>
+            <p className="text-xs text-slate-300">{previewReport.description}</p>
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1">
+              <div>Source Modules: <span className="text-slate-200">{previewReport.sourceModules.join(', ')}</span></div>
+              <div>Scope Rows: <span className="font-mono text-cyan-300">{previewReport.rowCount.toLocaleString('en-IN')}</span></div>
+              <div>Role Access Check: <span className="text-emerald-300">Authorised ({state.role})</span></div>
               <div>Last Generated: <span className="font-mono">{previewReport.lastGenerated}</span></div>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setPreviewReport(null)} className="px-3.5 py-1.5 rounded-xl lg-tile text-xs text-white font-medium">Close</button>
+              <button onClick={() => setPreviewReport(null)} className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200">Close</button>
               <button
                 onClick={() => {
                   exportMisCsv(`${previewReport.code}.csv`, ['Code', 'Title', 'Rows'], [[previewReport.code, previewReport.title, previewReport.rowCount]]);
@@ -407,7 +401,7 @@ export const ExecReportsAlertsView: React.FC<Props> = ({
                   onNotify(`Exported ${previewReport.code}.csv`, 'ok');
                   setPreviewReport(null);
                 }}
-                className="px-4 py-1.5 rounded-xl lg-primary-btn text-xs font-semibold"
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-xs text-white font-semibold"
               >
                 Download CSV
               </button>

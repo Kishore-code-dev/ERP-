@@ -23,11 +23,11 @@ const mockPortals: Portal[] = [
     activeUsersCount: 142,
     status: 'active',
     theme: {
-      primary: '#d6e9f7',
-      badgeBg: 'bg-[#d6e9f7]/15',
-      badgeText: 'text-[#d6e9f7]',
-      borderAccent: 'border-[#d6e9f7]/35',
-      gradient: 'from-[#182736] to-[#22364a]',
+      primary: '#3b82f6',
+      badgeBg: 'bg-blue-500/10',
+      badgeText: 'text-blue-400',
+      borderAccent: 'border-blue-500/30',
+      gradient: 'from-blue-600 to-indigo-600',
     },
     modules: [
       {
@@ -67,11 +67,11 @@ const mockPortals: Portal[] = [
     activeUsersCount: 88,
     status: 'active',
     theme: {
-      primary: '#8ec5e8',
-      badgeBg: 'bg-[#8ec5e8]/15',
-      badgeText: 'text-[#8ec5e8]',
-      borderAccent: 'border-[#8ec5e8]/35',
-      gradient: 'from-[#3e6787] to-[#182736]',
+      primary: '#10b981',
+      badgeBg: 'bg-emerald-500/10',
+      badgeText: 'text-emerald-400',
+      borderAccent: 'border-emerald-500/30',
+      gradient: 'from-emerald-600 to-teal-600',
     },
     modules: [
       {

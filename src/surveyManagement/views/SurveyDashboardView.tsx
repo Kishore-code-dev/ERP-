@@ -24,10 +24,10 @@ interface Props {
 }
 
 const ZONE_COORDS: Record<string, { x: number; y: number; color: string }> = {
-  'Chennai & North Zone': { x: 215, y: 120, color: '#8ec5e8' },
-  'Madurai & South Zone': { x: 165, y: 210, color: '#d6e9f7' },
-  'Coimbatore & West Zone': { x: 105, y: 165, color: '#c97834' },
-  'Coastal Andhra Zone': { x: 255, y: 55, color: '#f6d48f' },
+  'Chennai & North Zone': { x: 215, y: 120, color: '#10b981' },
+  'Madurai & South Zone': { x: 165, y: 210, color: '#3b82f6' },
+  'Coimbatore & West Zone': { x: 105, y: 165, color: '#8b5cf6' },
+  'Coastal Andhra Zone': { x: 255, y: 55, color: '#f59e0b' },
 };
 
 export const SurveyDashboardView: React.FC<Props> = ({ state, onNavigate }) => {
@@ -126,11 +126,11 @@ export const SurveyDashboardView: React.FC<Props> = ({ state, onNavigate }) => {
             </h3>
             <span className="text-[10px] text-slate-400 shrink-0">Simulated Map</span>
           </div>
-          <svg viewBox="0 0 320 260" className="w-full flex-1 rounded-xl bg-[#0a0908] border border-[#a39589]/30">
+          <svg viewBox="0 0 320 260" className="w-full flex-1 rounded-xl bg-slate-950 border border-slate-800">
             <path
               d="M235 20 L285 45 L260 95 L235 125 L215 170 L185 235 L140 245 L100 195 L80 145 L120 115 L170 90 L210 55 Z"
-              fill="#0f0c0a"
-              stroke="#3a3027"
+              fill="#0f172a"
+              stroke="#334155"
               strokeWidth="1.5"
             />
             {zoneMis.map((z) => {
@@ -140,7 +140,7 @@ export const SurveyDashboardView: React.FC<Props> = ({ state, onNavigate }) => {
                 <g key={z.zone}>
                   <circle cx={pt.x} cy={pt.y} r={14 + z.allocated * 3} fill={pt.color} fillOpacity="0.18" stroke={pt.color} strokeWidth="1.5" />
                   <circle cx={pt.x} cy={pt.y} r={5} fill={pt.color} />
-                  <text x={pt.x} y={pt.y + 22} textAnchor="middle" fill="#dfd7ce" fontSize="9" fontWeight="600">
+                  <text x={pt.x} y={pt.y + 22} textAnchor="middle" fill="#cbd5e1" fontSize="9" fontWeight="600">
                     {z.zone.split(' ')[0]} ({z.allocated})
                   </text>
                 </g>

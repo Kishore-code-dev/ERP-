@@ -35,9 +35,9 @@ export const SystemConfigView: React.FC<Props> = ({ state, section, onUpdateConf
       { code: 'te', label: 'Telugu', native: 'తెలుగు' },
     ];
     const themes: { id: EnilTheme; label: string; swatch: string }[] = [
-      { id: 'enil-midnight', label: 'ENIL Obsidian Ice', swatch: 'bg-[#0a0908] border-[#d6e9f7]' },
-      { id: 'enil-slate', label: 'ENIL Taupe Slate', swatch: 'bg-[#14110f] border-[#a39589]' },
-      { id: 'enil-emerald', label: 'ENIL Botel Solar', swatch: 'bg-[#0f0c0a] border-[#8ec5e8]' },
+      { id: 'enil-midnight', label: 'ENIL Midnight Blue', swatch: 'bg-[#0b0f19] border-blue-500' },
+      { id: 'enil-slate', label: 'ENIL Executive Slate', swatch: 'bg-slate-900 border-slate-400' },
+      { id: 'enil-emerald', label: 'ENIL Solar Emerald', swatch: 'bg-[#071614] border-emerald-500' },
     ];
     return (
       <div className="space-y-5">
