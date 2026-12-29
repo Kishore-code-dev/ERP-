@@ -15,6 +15,8 @@ import {
 import { Portal, UserRole, ApprovalItem } from '../types/portal';
 import { PortalUserAccount } from '../auth/portalAuth';
 import { WaveLogoMark } from '../auth/UnifiedLoginGate';
+import { PrivacyScopeModal } from '../privacy/PrivacyScopeModal';
+import type { PortalRoleBadge } from '../privacy/dataPrivacyPolicy';
 
 interface HeaderProps {
   portals: Portal[];
@@ -55,6 +57,9 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [roleDropdownOpen, setRoleDropdownOpen] = React.useState(false);
   const [portalDropdownOpen, setPortalDropdownOpen] = React.useState(false);
+  const [privacyModalOpen, setPrivacyModalOpen] = React.useState(false);
+
+  const activeBadge = (authUser?.badge || 'SA-00') as PortalRoleBadge;
 
   const pendingCount = pendingApprovals.filter((a) => a.status === 'pending').length;
   const displayName = authUser ? authUser.name : currentUserRole.name;
@@ -345,6 +350,19 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                     </div>
                   )}
+                  <div className="mt-2 pt-2 border-t border-white/14">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRoleDropdownOpen(false);
+                        setPrivacyModalOpen(true);
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#f3cd82]/16 hover:bg-[#f3cd82]/26 border border-[#f6d48f]/35 text-[11px] font-semibold text-[#fff1d0] transition-colors"
+                    >
+                      <Shield className="w-3.5 h-3.5 text-[#f6d48f]" />
+                      <span>My Data Privacy Boundaries</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -363,6 +381,12 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </div>
+      <PrivacyScopeModal
+        isOpen={privacyModalOpen}
+        onClose={() => setPrivacyModalOpen(false)}
+        roleBadge={activeBadge}
+        userName={displayName}
+      />
     </header>
   );
 };

@@ -87,6 +87,7 @@ import {
 const SharedMaintenanceModule = lazy(() => import('../maintenance/SharedMaintenanceModule').then((m) => ({ default: m.SharedMaintenanceModule })));
 const UserManagementView = lazy(() => import('./views/UserManagementView').then((m) => ({ default: m.UserManagementView })));
 const RolePermissionView = lazy(() => import('./views/RolePermissionView').then((m) => ({ default: m.RolePermissionView })));
+const DataPrivacyMatrixView = lazy(() => import('./views/DataPrivacyMatrixView').then((m) => ({ default: m.DataPrivacyMatrixView })));
 const OrganisationView = lazy(() => import('./views/OrganisationView').then((m) => ({ default: m.OrganisationView })));
 const DepartmentMasterView = lazy(() => import('./views/DepartmentMasterView').then((m) => ({ default: m.DepartmentMasterView })));
 const DesignationMasterView = lazy(() => import('./views/DesignationMasterView').then((m) => ({ default: m.DesignationMasterView })));
@@ -3196,6 +3197,28 @@ export const SuperAdminPortal: React.FC<Props> = ({ onBackToHub }) => {
           )}
           {activeSection.startsWith('monitor-') && (
             <SystemMonitoringView state={state} section={activeSection} />
+          )}
+          {activeSection === 'privacy-matrix' && (
+            <DataPrivacyMatrixView
+              onPolicyChanged={(reason) => {
+                setState((prev) => ({
+                  ...prev,
+                  auditLogs: [
+                    createImmutableAuditEntry({
+                      actor: currentAdmin.name,
+                      actorRole: 'SUPER_ADMIN',
+                      category: 'permission_change',
+                      action: 'Updated Data Privacy Policy (Package O)',
+                      module: 'Data Privacy & DPDP',
+                      target: 'Cross-Portal Firewall',
+                      reason,
+                      severity: 'warning',
+                    }),
+                    ...prev.auditLogs,
+                  ],
+                }));
+              }}
+            />
           )}
           {activeSection.startsWith('audit-') && (
             <AuditComplianceView state={state} section={activeSection} />

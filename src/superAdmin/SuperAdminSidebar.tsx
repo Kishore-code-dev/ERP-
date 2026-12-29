@@ -118,6 +118,7 @@ export const SuperAdminSidebar: React.FC<SidebarProps> = ({
       children: [
         { label: 'Role Management', section: 'roles-manage' },
         { label: 'Permission Matrix', section: 'roles-matrix' },
+        { label: 'Data Privacy & DPDP', section: 'privacy-matrix' },
         { label: 'Role Assignments', section: 'roles-assignments' },
       ],
     },

@@ -1,15 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
+  Camera,
   CheckCircle2,
   ClipboardList,
   Download,
   FileCheck2,
+  Lock,
   MapPin,
   Printer,
   Search,
   ShieldCheck,
   UserCheck,
   AlertTriangle,
+  X,
 } from 'lucide-react';
 import { GovOfficialAccount, GovPermissionConfig, GovProject } from './types';
 import {
@@ -18,6 +22,24 @@ import {
   loadFieldRoster,
   saveFieldRoster,
 } from '../fleetPortal/logic';
+import {
+  PRIVACY_CONFIG_EVENT,
+  PrivacyControlConfig,
+  loadPrivacyConfig,
+} from '../privacy/dataPrivacyPolicy';
+import {
+  PROOF_VAULT_EVENT,
+  ProofMediaItem,
+  filterProofForRole,
+  filterProofForSchool,
+  loadProofVault,
+} from '../proof/proofVault';
+import { MediaProofUploader } from '../proof/MediaProofUploader';
+import { ProofGalleryPanel } from '../proof/ProofGalleryPanel';
+import {
+  evaluateSchoolLifecycle,
+  recommendBalancedOfficer,
+} from './schoolLifecycleLogic';
 
 interface Props {
   projects: GovProject[];
@@ -26,24 +48,6 @@ interface Props {
   onNotify: (type: 'ok' | 'err', text: string) => void;
 }
 
-const computeSchoolReadiness = (p: GovProject, hasOfficer: boolean): number => {
-  let score = 0;
-  // 1. Survey verified (all projects in monitoring have survey completed or active)
-  score += p.milestones.some((m) => m.status === 'done') ? 15 : 8;
-  // 2. Nodal/Field officer assigned
-  if (hasOfficer) score += 15;
-  // 3. Docs & ePOD verified
-  if (p.docsVerified) score += 15;
-  // 4. Installation progress (up to 25 pts)
-  score += Math.round((Math.min(100, Math.max(0, p.progressPct)) / 100) * 25);
-  // 5. Commissioning & QA
-  if (p.commissioningStatus === 'Commissioned') score += 10;
-  if (p.qaCleared) score += 10;
-  // 6. Handover / Acceptance
-  if (p.handoverStatus === 'Approved' || p.acceptanceStatus === 'Accepted') score += 10;
-  return Math.min(100, score);
-};
-
 export const GovProofDossierView: React.FC<Props> = ({
   projects,
   official,
@@ -51,10 +55,49 @@ export const GovProofDossierView: React.FC<Props> = ({
   onNotify,
 }) => {
   const [roster, setRoster] = useState<FieldOfficerAssignment[]>(() => loadFieldRoster());
+  const [privacyCfg, setPrivacyCfg] = useState<PrivacyControlConfig>(() => loadPrivacyConfig());
+  const [vault, setVault] = useState<ProofMediaItem[]>(() => loadProofVault());
+  const [inspectProject, setInspectProject] = useState<GovProject | null>(null);
   const [zoneFilter, setZoneFilter] = useState<string>('ALL');
   const [districtFilter, setDistrictFilter] = useState<string>('ALL');
-  const [readinessFilter, setReadinessFilter] = useState<'ALL' | 'READY' | 'ATTENTION'>('ALL');
+  const [readinessFilter, setReadinessFilter] = useState<'ALL' | 'READY' | 'ATTENTION' | 'SLA_RISK'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    const sync = () => setPrivacyCfg(loadPrivacyConfig());
+    window.addEventListener(PRIVACY_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PRIVACY_CONFIG_EVENT, sync);
+  }, []);
+
+  useEffect(() => {
+    const refreshVault = () => setVault(loadProofVault());
+    window.addEventListener(PROOF_VAULT_EVENT, refreshVault);
+    window.addEventListener('storage', refreshVault);
+    return () => {
+      window.removeEventListener(PROOF_VAULT_EVENT, refreshVault);
+      window.removeEventListener('storage', refreshVault);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!inspectProject) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectProject(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inspectProject]);
+
+  // Strict Package O enforcement: GA-01 only ever sees gov-shared proofs (never internal-finance receipts)
+  const govSharedProofs = useMemo(() => filterProofForRole(vault, 'GA-01'), [vault]);
+
+  const getSchoolProofs = (p: GovProject): ProofMediaItem[] => {
+    const byName = filterProofForSchool(govSharedProofs, p.schoolName);
+    const byCode = filterProofForSchool(govSharedProofs, p.code);
+    const merged = new Map<string, ProofMediaItem>();
+    for (const item of [...byName, ...byCode]) merged.set(item.id, item);
+    return Array.from(merged.values());
+  };
 
   const zones = useMemo(
     () => Array.from(new Set(projects.map((p) => p.zone))).sort(),
@@ -89,19 +132,27 @@ export const GovProofDossierView: React.FC<Props> = ({
     () =>
       projects.map((p) => {
         const assignedOfficer = findAssignedOfficer(p);
-        const readiness = computeSchoolReadiness(p, Boolean(assignedOfficer));
-        return { project: p, assignedOfficer, readiness };
+        const proofItems = getSchoolProofs(p);
+        const lifecycle = evaluateSchoolLifecycle(p, assignedOfficer, proofItems);
+        return {
+          project: p,
+          assignedOfficer,
+          readiness: lifecycle.readinessScore,
+          proofCount: proofItems.length,
+          lifecycle,
+        };
       }),
-    [projects, roster]
+    [projects, roster, govSharedProofs]
   );
 
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return enrichedProjects.filter(({ project, assignedOfficer, readiness }) => {
+    return enrichedProjects.filter(({ project, assignedOfficer, readiness, lifecycle }) => {
       if (zoneFilter !== 'ALL' && project.zone !== zoneFilter) return false;
       if (districtFilter !== 'ALL' && project.district !== districtFilter) return false;
       if (readinessFilter === 'READY' && readiness < 80) return false;
       if (readinessFilter === 'ATTENTION' && readiness >= 80) return false;
+      if (readinessFilter === 'SLA_RISK' && lifecycle.slaRisk === 'On Track') return false;
       if (q) {
         const hay = [
           project.code,
@@ -166,6 +217,27 @@ export const GovProofDossierView: React.FC<Props> = ({
     saveFieldRoster(updated);
     const emp = updated.find((e) => e.id === employeeId);
     onNotify('ok', `Assigned ${emp?.name || 'officer'} (${emp?.role || ''}) to ${schoolName}.`);
+  };
+
+  const handleAutoBalanceOfficers = () => {
+    let nextRoster = roster;
+    let assignedCount = 0;
+    for (const row of enrichedProjects) {
+      if (!row.assignedOfficer) {
+        const best = recommendBalancedOfficer(row.project, nextRoster);
+        if (best) {
+          nextRoster = assignOfficerToSchool(nextRoster, best.id, row.project.schoolName);
+          assignedCount += 1;
+        }
+      }
+    }
+    if (assignedCount === 0) {
+      onNotify('ok', 'All schools already have an active Nodal / Field Officer assigned.');
+      return;
+    }
+    setRoster(nextRoster);
+    saveFieldRoster(nextRoster);
+    onNotify('ok', `Auto-balanced ${assignedCount} unassigned school(s) to the least-loaded active district officers.`);
   };
 
   const handleExportDossierCsv = () => {
@@ -255,6 +327,21 @@ export const GovProofDossierView: React.FC<Props> = ({
         </div>
       </div>
 
+      {/* Live DPDP / Annexure A Privacy Firewall Notice */}
+      {(privacyCfg.hideInternalCostsFromGov || privacyCfg.maskPersonalPii) && (
+        <div className="px-4 py-2.5 rounded-2xl bg-[#f3cd82]/10 border border-[#f6d48f]/30 text-[11px] text-[#fff1d0] flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <Lock className="w-3.5 h-3.5 text-[#f6d48f] shrink-0" />
+            <span>
+              <strong>Annexure A Data Privacy Firewall Active (GA-01):</strong> Internal EPC costs, contractor profit margins, and employee personal phone/salary PII are strictly excluded from Government views &amp; CSV exports (DPDP Act O.33 / O.43).
+            </span>
+          </span>
+          <span className="font-mono text-[10px] text-[#f6d48f] shrink-0">
+            Retention: {privacyCfg.retentionYears}Y
+          </span>
+        </div>
+      )}
+
       {/* KPI Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-[22px] lg-glass">
@@ -294,7 +381,7 @@ export const GovProofDossierView: React.FC<Props> = ({
             {enrichedProjects.filter((r) => r.project.docsVerified).length}/{enrichedProjects.length}
           </div>
           <div className="text-[10px] text-[#b9ae9e] mt-0.5">
-            Survey + ePOD + QA documentation
+            {govSharedProofs.length} geo-tagged media proof{govSharedProofs.length === 1 ? '' : 's'} synced
           </div>
         </div>
       </div>
@@ -376,13 +463,22 @@ export const GovProofDossierView: React.FC<Props> = ({
         <select
           aria-label="Filter by Readiness"
           value={readinessFilter}
-          onChange={(e) => setReadinessFilter(e.target.value as 'ALL' | 'READY' | 'ATTENTION')}
+          onChange={(e) => setReadinessFilter(e.target.value as 'ALL' | 'READY' | 'ATTENTION' | 'SLA_RISK')}
           className="px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-[#f6d48f]"
         >
-          <option value="ALL">All Readiness</option>
+          <option value="ALL">All Readiness &amp; SLA</option>
           <option value="READY">Audit Ready (≥80%)</option>
           <option value="ATTENTION">Needs Action (&lt;80%)</option>
+          <option value="SLA_RISK">SLA Risk / Breached</option>
         </select>
+        <button
+          type="button"
+          onClick={handleAutoBalanceOfficers}
+          className="px-3 py-2 rounded-xl bg-[#f3cd82]/16 hover:bg-[#f3cd82]/26 border border-[#f6d48f]/40 text-[11px] font-bold text-[#fff1d0] inline-flex items-center gap-1.5 transition-colors"
+        >
+          <UserCheck className="w-3.5 h-3.5 text-[#f6d48f]" />
+          <span>Auto-Balance Officers</span>
+        </button>
       </div>
 
       {/* School-by-School Proof Table */}
@@ -411,14 +507,29 @@ export const GovProofDossierView: React.FC<Props> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
-              {filteredRows.map(({ project, assignedOfficer, readiness }) => (
+              {filteredRows.map(({ project, assignedOfficer, readiness, proofCount, lifecycle }) => (
                 <tr key={project.id} className="hover:bg-white/[0.03] transition-colors">
                   <td className="p-3.5">
-                    <div className="font-bold text-white">{project.schoolName}</div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-white">{project.schoolName}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border ${
+                          lifecycle.slaRisk === 'SLA Breached'
+                            ? 'bg-rose-500/18 text-rose-300 border-rose-500/40'
+                            : lifecycle.slaRisk === 'At Risk'
+                              ? 'bg-amber-500/18 text-amber-200 border-amber-500/40'
+                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        }`}
+                      >
+                        {lifecycle.slaRisk}
+                      </span>
+                    </div>
                     <div className="text-[11px] text-[#cdc3b6] mt-0.5">
                       {project.zone} • <span className="text-[#f6d48f]">{project.district}</span> • {project.capacityKw} kW
                     </div>
-                    <div className="text-[10px] font-mono text-[#9e9486]">{project.code} • {project.contractor}</div>
+                    <div className="text-[10px] font-mono text-[#9e9486]">
+                      {project.code} • {project.contractor} • Target: {project.targetDate}
+                    </div>
                   </td>
 
                   <td className="p-3.5">
@@ -443,11 +554,11 @@ export const GovProofDossierView: React.FC<Props> = ({
                     </select>
                   </td>
 
-                  <td className="p-3.5 space-y-1">
+                  <td className="p-3.5 space-y-1.5">
                     <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                       <CheckCircle2 className="w-3 h-3" /> Survey Done
                     </div>
-                    <div className="block">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           project.docsVerified
@@ -458,6 +569,19 @@ export const GovProofDossierView: React.FC<Props> = ({
                         <FileCheck2 className="w-3 h-3" />
                         {project.docsVerified ? 'ePOD & Docs Verified' : 'Docs Pending'}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => setInspectProject(project)}
+                        aria-label={`Open Proof Pack for ${project.schoolName}`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors ${
+                          proofCount > 0
+                            ? 'bg-[#f3cd82]/22 text-[#fff1d0] border-[#f6d48f]/50 hover:bg-[#f3cd82]/32'
+                            : 'bg-white/[0.07] text-[#efe8de] border-white/18 hover:bg-white/15'
+                        }`}
+                      >
+                        <Camera className="w-3 h-3 text-[#f6d48f]" />
+                        <span>Proof Pack ({proofCount})</span>
+                      </button>
                     </div>
                   </td>
 
@@ -504,11 +628,11 @@ export const GovProofDossierView: React.FC<Props> = ({
                       Handover: <strong className="text-[#f6d48f]">{project.handoverStatus}</strong>
                     </div>
                     <div className="text-[10px] text-[#cdc3b6]">
-                      Acceptance: <strong className="text-white">{project.acceptanceStatus}</strong>
+                      Billing Gates: <strong className="text-sky-300">{lifecycle.billingEligibility.eligibleCount}/4</strong>
                     </div>
                   </td>
 
-                  <td className="p-3.5 text-right">
+                  <td className="p-3.5 text-right space-y-1">
                     <span
                       className={`inline-flex items-center justify-center px-2.5 py-1 rounded-full font-mono text-xs font-bold border ${
                         readiness >= 80
@@ -520,6 +644,9 @@ export const GovProofDossierView: React.FC<Props> = ({
                     >
                       {readiness}%
                     </span>
+                    <div className="text-[9.5px] text-[#cdc3b6] max-w-[140px] ml-auto truncate" title={lifecycle.missingRequirements.join(' · ')}>
+                      {lifecycle.missingRequirements[0] ? `Next: ${lifecycle.missingRequirements[0]}` : 'All 6 Gates Complete'}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -534,6 +661,132 @@ export const GovProofDossierView: React.FC<Props> = ({
           </table>
         </div>
       </div>
+
+      {/* Portal Modal: School Proof Pack Viewer & Official Government Inspection Upload (G.35 / O.33) */}
+      {inspectProject &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Government Proof Pack for ${inspectProject.schoolName}`}
+            className="fixed inset-0 z-[105] pointer-events-auto bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => setInspectProject(null)}
+          >
+            <div
+              className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#14110e] border border-[#f6d48f]/35 shadow-2xl p-5 space-y-4 text-xs"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-white/12 pb-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#f6d48f]">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Official School Proof Pack &amp; Inspection Sign-Off
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-white">{inspectProject.schoolName}</h3>
+                  <div className="text-[11px] text-[#cdc3b6]">
+                    {inspectProject.zone} • {inspectProject.district} • {inspectProject.capacityKw} kW •{' '}
+                    <span className="font-mono text-[#f6d48f]">{inspectProject.code}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectProject(null)}
+                  aria-label="Close School Proof Pack"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="px-3.5 py-2.5 rounded-2xl bg-[#f3cd82]/10 border border-[#f6d48f]/30 text-[11px] text-[#fff1d0] flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-[#f6d48f] shrink-0" />
+                <span>
+                  <strong>Package O Privacy Firewall Enforced:</strong> Displaying verified government-shared proofs only (Site Surveys, Delivery ePODs, Installation Photos, Commissioning &amp; Official Gov Inspections). Contractor internal fuel/toll expense receipts remain strictly blocked from GA-01.
+                </span>
+              </div>
+
+              {/* 6-Gate Proof-Backed Lifecycle & K.38–K.41 Milestone Readiness Breakdown */}
+              {(() => {
+                const matchedRow = enrichedProjects.find((r) => r.project.id === inspectProject.id);
+                if (!matchedRow) return null;
+                const { lifecycle } = matchedRow;
+                return (
+                  <div className="p-3.5 rounded-2xl bg-black/35 border border-white/14 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-bold text-white flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-[#f6d48f]" />
+                        <span>6-Gate School Lifecycle Readiness: {lifecycle.readinessScore}%</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                        <span className="px-2 py-0.5 rounded-full bg-white/10 text-[#f6d48f]">
+                          SLA: {lifecycle.slaRisk}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300">
+                          K.38–K.41 Billing Eligible: {lifecycle.billingEligibility.eligibleCount}/4
+                        </span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {lifecycle.gates.map((gate) => (
+                        <div
+                          key={gate.id}
+                          className={`p-2.5 rounded-xl border text-[11px] ${
+                            gate.passed
+                              ? 'bg-emerald-500/10 border-emerald-400/30'
+                              : 'bg-white/[0.04] border-white/12'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 font-bold">
+                            <span className={gate.passed ? 'text-emerald-300' : 'text-white'}>
+                              {gate.label}
+                            </span>
+                            <span className="font-mono text-[#f6d48f] shrink-0">
+                              {gate.points}/{gate.maxPoints}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[#cdc3b6] mt-0.5">{gate.detail}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <ProofGalleryPanel
+                roleBadge="GA-01"
+                schoolFilter={inspectProject.schoolName}
+                title={`Verified Field & Delivery Media Proofs — ${inspectProject.schoolName}`}
+                emptyMessage="No geo-tagged field or delivery media proofs uploaded yet for this school. Field engineers (FE-01), fleet drivers (FL-01), and subcontractors (SC-01) can upload proofs that sync here automatically."
+              />
+
+              <div className="pt-2 border-t border-white/12 space-y-2">
+                <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#f6d48f]" />
+                  <span>Record Official Government Joint Inspection Proof &amp; Signature (G.35 / G.36)</span>
+                </div>
+                <MediaProofUploader
+                  uploaderBadge="GA-01"
+                  uploaderName={`${official.name} (${official.badgeId})`}
+                  defaultCategory="gov-inspection"
+                  allowedCategories={['gov-inspection']}
+                  schoolCode={inspectProject.schoolId || inspectProject.code}
+                  schoolName={inspectProject.schoolName}
+                  projectCode={inspectProject.code}
+                  includeSignature
+                  defaultSignerRole={official.designation || 'Government Nodal Inspector'}
+                  compact
+                  onUploaded={(item) =>
+                    onNotify(
+                      'ok',
+                      `Official Government Inspection proof (${item.checksum}) recorded for ${inspectProject.schoolName}.`
+                    )
+                  }
+                />
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

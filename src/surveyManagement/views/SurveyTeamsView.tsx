@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, RefreshCw, Target, Users } from 'lucide-react';
+import { Plus, RefreshCw, Sparkles, Target, Users } from 'lucide-react';
 import { SurveyMgmtState } from '../types';
 
 interface Props {
@@ -130,9 +130,41 @@ export const SurveyTeamsView: React.FC<Props> = ({ state, mode, onReassignEngine
 
       {/* Engineer Reassignment Matrix */}
       <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-        <div className="font-bold text-sm text-white flex items-center gap-2">
-          <RefreshCw className="w-4 h-4 text-blue-400" />
-          <span>School-wise Engineer Assignment</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-bold text-sm text-white flex items-center gap-2">
+            <RefreshCw className="w-4 h-4 text-blue-400" />
+            <span>School-wise Multi-Area Engineer Assignment</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const activeEngs = state.engineers.filter((e) => e.availability !== 'Leave');
+              if (activeEngs.length === 0) return;
+              const loadCount = new Map<string, number>();
+              activeEngs.forEach((e) => loadCount.set(e.id, 0));
+              state.surveys.forEach((s) => {
+                if (s.status === 'Approved') return;
+                const ranked = [...activeEngs].sort((a, b) => {
+                  const zA = a.zone === s.zone ? 0 : 1;
+                  const zB = b.zone === s.zone ? 0 : 1;
+                  if (zA !== zB) return zA - zB;
+                  const dA = a.district === s.district ? 0 : 1;
+                  const dB = b.district === s.district ? 0 : 1;
+                  if (dA !== dB) return dA - dB;
+                  return (loadCount.get(a.id) ?? 0) - (loadCount.get(b.id) ?? 0);
+                });
+                const pick = ranked[0];
+                if (pick && pick.id !== s.assignedEngineerId) {
+                  onReassignEngineer(s.id, pick.id);
+                }
+                if (pick) loadCount.set(pick.id, (loadCount.get(pick.id) ?? 0) + 1);
+              });
+            }}
+            className="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Auto-Balance Multi-Area Surveys</span>
+          </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">

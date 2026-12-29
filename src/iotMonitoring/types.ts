@@ -8,6 +8,7 @@ export type IotRolePerspective =
   | 'Central Maintenance Authority';
 
 export type IotSectionView =
+  | 'solar-plants'
   | 'dashboard'
   | 'offline-dashboard'
   | 'ticket-dashboard'

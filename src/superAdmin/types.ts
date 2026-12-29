@@ -14,6 +14,7 @@ export type SuperAdminSection =
   | 'roles-manage'
   | 'roles-matrix'
   | 'roles-assignments'
+  | 'privacy-matrix'
   | 'org-details'
   | 'org-zones'
   | 'org-regional-offices'

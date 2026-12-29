@@ -4,10 +4,12 @@ import { IotMonitoringState, IotRolePerspective, IotSectionView } from './types'
 import { canAutoCloseTicket, INITIAL_IOT_STATE } from './logic';
 import { IotHealthDataView } from './views/IotHealthDataView';
 import { IotTicketOpsView } from './views/IotTicketOpsView';
+import { LiveSolarPlantMonitor } from './LiveSolarPlantMonitor';
 
 const STORAGE_KEY = 'enil_iot_monitoring_v1';
 
 const TABS: { id: IotSectionView; label: string }[] = [
+  { id: 'solar-plants', label: 'Live Solar Plants' },
   { id: 'dashboard', label: 'Device Health' },
   { id: 'offline-dashboard', label: 'Offline Devices' },
   { id: 'ticket-dashboard', label: 'Ticket Status' },
@@ -109,7 +111,19 @@ export const IotMonitoringSuite: React.FC<{ initialView?: IotSectionView; actorN
         ))}
       </div>
 
-      {healthViews.includes(view) ? (
+      {view === 'solar-plants' ? (
+        <LiveSolarPlantMonitor
+          portalMode="ops"
+          externalTickets={state.tickets}
+          onTicketCreated={(ticket) =>
+            setState((prev) => ({
+              ...prev,
+              tickets: [ticket, ...prev.tickets],
+            }))
+          }
+          onNotify={notify}
+        />
+      ) : healthViews.includes(view) ? (
         <IotHealthDataView
           state={state}
           view={view as any}

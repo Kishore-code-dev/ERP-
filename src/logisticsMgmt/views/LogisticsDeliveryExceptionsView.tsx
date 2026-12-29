@@ -10,6 +10,8 @@ import {
 import { LogisticsMgmtState, LogisticsSectionView } from '../types';
 import { computeDeliveryGpsMismatch } from '../logic';
 import { LiveGoogleFleetMap } from '../../fleetPortal/LiveGoogleFleetMap';
+import { MediaProofUploader } from '../../proof/MediaProofUploader';
+import { ProofGalleryPanel } from '../../proof/ProofGalleryPanel';
 
 interface Props {
   state: LogisticsMgmtState;
@@ -29,6 +31,7 @@ export const LogisticsDeliveryExceptionsView: React.FC<Props> = ({
   const [repInput, setRepInput] = useState('Headmaster / Store In-Charge');
   const [reschedDate, setReschedDate] = useState('2026-12-31');
   const [activeTripId, setActiveTripId] = useState<string>(() => state.trips[0]?.id || '');
+  const [expandedProofStopId, setExpandedProofStopId] = useState<string | null>(null);
 
   if (view === 'dispatch-tracking') {
     const selectedTrip = state.trips.find((t) => t.id === activeTripId) || state.trips[0];
@@ -98,23 +101,57 @@ export const LogisticsDeliveryExceptionsView: React.FC<Props> = ({
               <button onClick={() => window.print()} className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-white font-semibold flex items-center gap-1"><Printer className="w-3.5 h-3.5" /> Print ePOD & Challan</button>
             </div>
             {t.stops.map((st) => (
-              <div key={st.id} className="p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="font-bold text-white">{st.schoolName} <span className="font-mono text-[10px] text-slate-400">({st.schoolCode})</span></div>
-                  <div className="text-[11px] text-slate-400">Received: {st.deliveredQty}/{st.plannedQty} {st.uom} • GPS: {st.gpsVerified ? 'Verified' : 'Mismatch/Pending'}</div>
-                </div>
-                {st.ePodSigned ? (
-                  <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> ePOD Signed ({st.repName})</span>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <input value={repInput} onChange={(e) => setRepInput(e.target.value)} className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
-                    <button onClick={() => { onSignEpod(t.id, st.id, repInput); onNotify(`ePOD digitally acknowledged for ${st.schoolName}.`); }} className="px-3 py-1 rounded bg-emerald-600 text-white font-bold text-[11px]">Sign ePOD</button>
+              <div key={st.id} className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="font-bold text-white">{st.schoolName} <span className="font-mono text-[10px] text-slate-400">({st.schoolCode})</span></div>
+                    <div className="text-[11px] text-slate-400">Received: {st.deliveredQty}/{st.plannedQty} {st.uom} • GPS: {st.gpsVerified ? 'Verified' : 'Mismatch/Pending'}</div>
                   </div>
+                  {st.ePodSigned ? (
+                    <span className="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> ePOD Signed ({st.repName})</span>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input value={repInput} onChange={(e) => setRepInput(e.target.value)} className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+                      <button
+                        type="button"
+                        onClick={() => setExpandedProofStopId(expandedProofStopId === st.id ? null : st.id)}
+                        className="px-3 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-[11px]"
+                      >
+                        {expandedProofStopId === st.id ? 'Hide Photo & Sign' : 'Photo + Digital Sign'}
+                      </button>
+                      <button onClick={() => { onSignEpod(t.id, st.id, repInput); onNotify(`ePOD digitally acknowledged for ${st.schoolName}.`); }} className="px-3 py-1 rounded bg-emerald-600 text-white font-bold text-[11px]">Quick Sign ePOD</button>
+                    </div>
+                  )}
+                </div>
+                {expandedProofStopId === st.id && !st.ePodSigned && (
+                  <MediaProofUploader
+                    uploaderBadge="FL-01"
+                    uploaderName="Logistics Delivery Officer"
+                    defaultCategory="delivery-epod"
+                    allowedCategories={['delivery-epod', 'equipment-qr']}
+                    schoolCode={st.schoolCode}
+                    schoolName={st.schoolName}
+                    tripRef={t.tripRef}
+                    includeSignature
+                    defaultSignerRole="School Headmaster / Store In-Charge"
+                    compact
+                    onUploaded={(item) => {
+                      onSignEpod(t.id, st.id, item.signerName || repInput);
+                      setExpandedProofStopId(null);
+                      onNotify(`Geo-tagged ePOD photo & digital signature (${item.checksum}) recorded for ${st.schoolName}.`);
+                    }}
+                  />
                 )}
               </div>
             ))}
           </div>
         ))}
+        <ProofGalleryPanel
+          roleBadge="FL-01"
+          categoryFilter={['delivery-epod', 'equipment-qr']}
+          title="Authenticated Delivery ePOD & Signature Proof Vault"
+          emptyMessage="No delivery ePOD photos uploaded yet. Click 'Photo + Digital Sign' on any delivery stop above."
+        />
       </div>
     );
   }

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
 import { ModuleScrollStrip } from '../components/ModuleScrollStrip';
+import { MediaProofUploader } from '../proof/MediaProofUploader';
+import { ProofGalleryPanel } from '../proof/ProofGalleryPanel';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -995,6 +997,51 @@ export const SubcontractorPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
                   Submit Evidence
                 </button>
               </form>
+              {(() => {
+                const pickedProj =
+                  visibleProjects.find((p) => p.code === evProject) || visibleProjects[0];
+                return (
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                    <MediaProofUploader
+                      uploaderBadge="SC-01"
+                      uploaderName={state.company.name || 'Subcontractor Crew'}
+                      defaultCategory="installation-during"
+                      allowedCategories={[
+                        'installation-before',
+                        'installation-during',
+                        'installation-after',
+                        'equipment-qr',
+                      ]}
+                      schoolCode={pickedProj?.code || evProject || 'SUB-SITE'}
+                      schoolName={pickedProj?.schoolName || evProject || 'Assigned School'}
+                      projectCode={pickedProj?.code || evProject}
+                      compact
+                      onUploaded={(item) => {
+                        setEvTitle((prev) => prev || item.title);
+                        setEvDesc((prev) => prev || item.notes);
+                        showMsg(
+                          'ok',
+                          `Geo-tagged installation proof (${item.checksum}) uploaded for ${item.schoolName}.`
+                        );
+                      }}
+                    />
+                    <ProofGalleryPanel
+                      roleBadge="SC-01"
+                      categoryFilter={[
+                        'installation-before',
+                        'installation-during',
+                        'installation-after',
+                        'equipment-qr',
+                      ]}
+                      title="Subcontractor Geo-Tagged Photo Evidence (F.47–F.50)"
+                      emptyMessage="No geo-tagged installation photos uploaded yet. Capture Before/During/After photos on the left to sync with Main Contractor & Government Proof Dossier."
+                      allowDelete
+                      columns={1}
+                      onSyncComplete={(n) => showMsg('ok', `Synced ${n} offline subcontractor proof(s).`)}
+                    />
+                  </div>
+                );
+              })()}
               <div className="space-y-3 text-xs">
                 {state.submissions.map((s) => (
                   <div key={s.id} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">

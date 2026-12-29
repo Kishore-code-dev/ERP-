@@ -47,7 +47,8 @@ test('computeZoneDashboard returns accurate 9 KPI totals', () => {
   assert.equal(kpi.totalZones, 4);
   assert.equal(kpi.activeZones, 4);
   assert.equal(kpi.inactiveZones, 0);
-  assert.equal(kpi.totalDistricts, 4);
+  assert.equal(kpi.totalDistricts, INITIAL_SUPER_ADMIN_STATE.districts.length);
+  assert.equal(kpi.totalDistricts, 26);
   assert.equal(kpi.totalSchools, 4);
   assert.equal(kpi.totalSolarPlants, 5);
   assert.equal(kpi.zonesWithoutRegionalManager, 1);

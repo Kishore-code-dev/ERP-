@@ -24,6 +24,7 @@ import {
   Lock,
   Plus,
   ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import {
   GovApprovalRecord,
@@ -42,6 +43,7 @@ import {
 } from './logic';
 import { GovLoginScreen } from './GovLoginScreen';
 import { GovProofDossierView } from './GovProofDossierView';
+import { LiveSolarPlantMonitor } from '../iotMonitoring/LiveSolarPlantMonitor';
 
 const GOV_SESSION_KEY = 'enil_gov_logged_in_v1';
 
@@ -249,6 +251,7 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
   const navItems: { id: GovSection; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'proof-dossier', label: 'Gov Proof Dossier', icon: <ShieldCheck className="w-4 h-4" /> },
+    { id: 'live-solar', label: 'Live Solar Plants', icon: <Sun className="w-4 h-4" /> },
     { id: 'projects', label: 'Project Monitoring', icon: <FolderKanban className="w-4 h-4" /> },
     { id: 'schools', label: 'School Management', icon: <School className="w-4 h-4" /> },
     { id: 'inspections', label: 'Inspection Management', icon: <ClipboardCheck className="w-4 h-4" />, badge: pendingInspections },
@@ -355,6 +358,12 @@ export const GovAuthorityPortal: React.FC<Props> = ({ onBackToHub, skipLogin = f
               official={state.official}
               perms={perms}
               onNotify={showMsg}
+            />
+          )}
+          {section === 'live-solar' && (
+            <LiveSolarPlantMonitor
+              portalMode="gov"
+              onNotify={(msg, kind) => showMsg(kind || 'ok', msg)}
             />
           )}
           {section === 'dashboard' && (

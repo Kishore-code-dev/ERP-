@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { SharedMaintenanceModule } from '../maintenance/SharedMaintenanceModule';
 import { ModuleScrollStrip } from '../components/ModuleScrollStrip';
+import { MediaProofUploader } from '../proof/MediaProofUploader';
+import { ProofGalleryPanel } from '../proof/ProofGalleryPanel';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -425,6 +427,37 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
                 <input placeholder="Technical Observations" value={svForm.observations} onChange={(e) => setSvForm({ ...svForm, observations: e.target.value })} className={inputCls} />
                 <button type="submit" disabled={!perms.actions.submit} className={`${btnPrimaryCls} sm:col-span-2 lg:col-span-3`}>Submit Site Survey Report</button>
               </form>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <MediaProofUploader
+                  uploaderBadge="FE-01"
+                  uploaderName={actor}
+                  defaultCategory="site-survey"
+                  allowedCategories={['site-survey']}
+                  schoolCode={svForm.projectCode || 'SRV-SITE'}
+                  schoolName={svForm.schoolName || 'Assigned Government School'}
+                  projectCode={svForm.projectCode || undefined}
+                  includeSignature
+                  defaultSignerRole="School Representative / Headmaster"
+                  compact
+                  onUploaded={(item) => {
+                    setSvForm((prev) => ({
+                      ...prev,
+                      photoRef: item.checksum,
+                      gpsCoords: prev.gpsCoords || item.gpsCoords,
+                    }));
+                    notify(`Geo-tagged survey photo & acknowledgment (${item.checksum}) attached.`);
+                  }}
+                />
+                <ProofGalleryPanel
+                  roleBadge="FE-01"
+                  categoryFilter="site-survey"
+                  title="Site Survey Geo-Tagged Photos & Signatures (C.30 / C.32)"
+                  emptyMessage="No site survey proof photos uploaded yet. Capture a rooftop photo and school representative acknowledgment on the left."
+                  allowDelete
+                  columns={1}
+                  onSyncComplete={(n) => notify(`Synced ${n} offline site survey proof(s).`)}
+                />
+              </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-400">Reviewer Identity (anti-self-approval check):</span>
                 <input placeholder={`Default: ${actor}`} value={reviewActor} onChange={(e) => setReviewActor(e.target.value)} className={`${inputCls} w-60`} />
@@ -557,6 +590,31 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
                 <input placeholder="Observations" value={inForm.observations} onChange={(e) => setInForm({ ...inForm, observations: e.target.value })} className={inputCls} />
                 <button type="submit" className={`${btnPrimaryCls} sm:col-span-2 lg:col-span-3`}>Log Installation Progress</button>
               </form>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <MediaProofUploader
+                  uploaderBadge="FE-01"
+                  uploaderName={actor}
+                  defaultCategory="installation-during"
+                  allowedCategories={['installation-before', 'installation-during', 'installation-after', 'equipment-qr']}
+                  schoolCode={inForm.projectCode || 'INS-SITE'}
+                  schoolName={inForm.projectCode || 'Assigned Solar Site'}
+                  projectCode={inForm.projectCode || undefined}
+                  compact
+                  onUploaded={(item) => {
+                    setInForm((prev) => ({ ...prev, photoRef: item.checksum }));
+                    notify(`Geo-tagged installation proof (${item.checksum}) uploaded and linked.`);
+                  }}
+                />
+                <ProofGalleryPanel
+                  roleBadge="FE-01"
+                  categoryFilter={['installation-before', 'installation-during', 'installation-after', 'equipment-qr']}
+                  title="Before / During / After Installation Photos (F.47–F.50)"
+                  emptyMessage="No installation proof photos uploaded yet. Capture stage photos on the left."
+                  allowDelete
+                  columns={1}
+                  onSyncComplete={(n) => notify(`Synced ${n} offline installation proof(s).`)}
+                />
+              </div>
               {state.installations.length === 0 ? (
                 <EmptyCard title="No installation updates" message="Monitor structure, panel alignment, inverter, DC/AC wiring, and earthing progress here." />
               ) : (
@@ -666,6 +724,33 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
                 <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={cmForm.gridSyncOk} onChange={(e) => setCmForm({ ...cmForm, gridSyncOk: e.target.checked })} className="accent-indigo-500" /> Grid Sync Verified</label>
                 <button type="submit" className={btnPrimaryCls}>Submit Commissioning</button>
               </form>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                <MediaProofUploader
+                  uploaderBadge="FE-01"
+                  uploaderName={actor}
+                  defaultCategory="commissioning-test"
+                  allowedCategories={['commissioning-test', 'equipment-qr']}
+                  schoolCode={cmForm.projectCode || 'COM-SITE'}
+                  schoolName={cmForm.projectCode || 'Commissioning School Site'}
+                  projectCode={cmForm.projectCode || undefined}
+                  includeSignature
+                  defaultSignerRole="School Headmaster / Commissioning Signatory"
+                  compact
+                  onUploaded={(item) => {
+                    setCmForm((prev) => ({ ...prev, evidenceRef: item.checksum }));
+                    notify(`Commissioning proof & handover signature (${item.checksum}) saved.`);
+                  }}
+                />
+                <ProofGalleryPanel
+                  roleBadge="FE-01"
+                  categoryFilter="commissioning-test"
+                  title="Commissioning Test & Digital Handover Proofs (G.23 / G.36)"
+                  emptyMessage="No commissioning test photos or handover signatures uploaded yet."
+                  allowDelete
+                  columns={1}
+                  onSyncComplete={(n) => notify(`Synced ${n} offline commissioning proof(s).`)}
+                />
+              </div>
               {state.commissionings.length === 0 ? (
                 <EmptyCard title="No commissioning reports" message="Record safety checklists, voltage/current, insulation resistance, earthing, grid sync, and generation tests here." />
               ) : (
@@ -900,6 +985,13 @@ export const FieldEngineerPortal: React.FC<Props> = ({ onBackToHub, onSignOut })
                   </div>
                 ))
               )}
+              <ProofGalleryPanel
+                roleBadge="FE-01"
+                title="All Authenticated Field Proofs & Uploaded Media"
+                emptyMessage="All geo-tagged photos, PDFs, and digital acknowledgments uploaded from Surveys, Installation, or Commissioning appear here."
+                allowDelete
+                onSyncComplete={(n) => notify(`Synced ${n} offline proof(s).`)}
+              />
             </div>
           )}
 

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  Clock,
   Download,
   LogOut,
   MapPin,
@@ -40,9 +41,27 @@ import {
   validateNewDriver,
   validateNewVehicle,
 } from './logic';
+import {
+  calculateEstimatedSolarPayloadKg,
+  optimizeStopSequence,
+  recommendOptimalDispatch,
+  validateFleetDispatchCompliance,
+} from './fleetDispatchLogic';
 import { LiveGoogleFleetMap } from './LiveGoogleFleetMap';
+import { FieldAttendanceExpensesView } from './FieldAttendanceExpensesView';
+import { MultiAreaSurveyPlanner } from './MultiAreaSurveyPlanner';
+import { validateSurveyEmployeeAssignment } from './surveyDeploymentLogic';
+import {
+  PRIVACY_CONFIG_EVENT,
+  PrivacyControlConfig,
+  loadPrivacyConfig,
+  maskLicenseNumber,
+  maskPhoneNumber,
+} from '../privacy/dataPrivacyPolicy';
+import { MediaProofUploader } from '../proof/MediaProofUploader';
+import { ProofGalleryPanel } from '../proof/ProofGalleryPanel';
 
-type FleetTab = 'live-map' | 'drivers' | 'vehicles' | 'dispatch' | 'employees';
+type FleetTab = 'live-map' | 'drivers' | 'vehicles' | 'dispatch' | 'employees' | 'attendance';
 
 interface Props {
   onBackToHub: () => void;
@@ -52,8 +71,10 @@ interface Props {
 export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) => {
   const [state, setState] = useState<LogisticsMgmtState>(() => loadLogisticsState());
   const [roster, setRoster] = useState<FieldOfficerAssignment[]>(() => loadFieldRoster());
+  const [privacyCfg, setPrivacyCfg] = useState<PrivacyControlConfig>(() => loadPrivacyConfig());
   const [tab, setTab] = useState<FleetTab>('live-map');
   const [selectedTripId, setSelectedTripId] = useState<string>(() => loadLogisticsState().trips[0]?.id || '');
+  const [selectedEpodStopId, setSelectedEpodStopId] = useState<string>('');
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; msg: string } | null>(null);
 
   // Driver form
@@ -93,6 +114,12 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
   useEffect(() => {
     saveFieldRoster(roster);
   }, [roster]);
+
+  useEffect(() => {
+    const sync = () => setPrivacyCfg(loadPrivacyConfig());
+    window.addEventListener(PRIVACY_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PRIVACY_CONFIG_EVENT, sync);
+  }, []);
 
   const notify = (msg: string, kind: 'ok' | 'err' = 'ok') => {
     setToast({ kind, msg });
@@ -215,12 +242,15 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
     if (!vehicle || !driver) return notify('Select both a vehicle and a driver.', 'err');
     if (dispSchoolCodes.length === 0) return notify('Select at least one school delivery stop.', 'err');
 
-    const cap = validateVehicleCapacity(dispWeight, vehicle.maxLoadKg);
-    if (!cap.allowed) return notify(cap.reason, 'err');
-    const conf = detectTripResourceConflict(state.trips, vehicle.id, driver.id);
-    if (conf.hasConflict) return notify(conf.reason, 'err');
+    const compliance = validateFleetDispatchCompliance(vehicle, driver, dispWeight, state.trips);
+    if (!compliance.allowed) {
+      return notify(compliance.blockers[0] || 'Dispatch blocked by fleet compliance guard.', 'err');
+    }
 
     const chosenSchools = SOLAR_SCHOOL_CATALOG.filter((s) => dispSchoolCodes.includes(s.schoolCode));
+    const originHub = WAREHOUSE_HUBS[dispWh] || Object.values(WAREHOUSE_HUBS)[0];
+    const optimized = optimizeStopSequence(originHub, chosenSchools, dispWeight);
+
     const newTrip: LogisticsTrip = {
       id: `trp-${Date.now()}`,
       tripRef: `TRP-2026-0${103 + state.trips.length}`,
@@ -234,13 +264,13 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
       shipmentWeightKg: dispWeight,
       plannedStart: '2026-12-30 08:00',
       plannedEnd: '2026-12-30 16:30',
-      distanceKm: 42 * chosenSchools.length,
+      distanceKm: Math.round(optimized.estimatedRoadKm),
       status: 'In Transit',
       createdBy: 'Fleet & Route Controller',
       approvedBy: 'Logistics Manager',
       loadingChecked: true,
       unloadingChecked: false,
-      stops: chosenSchools.map((s, idx) => ({
+      stops: optimized.orderedStops.map((s, idx) => ({
         id: `stp-${Date.now()}-${idx}`,
         schoolCode: s.schoolCode,
         schoolName: s.schoolName,
@@ -251,7 +281,7 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
         plannedQty: s.defaultQty,
         deliveredQty: 0,
         uom: 'NOS',
-        eta: `2026-12-30 ${String(10 + idx * 2).padStart(2, '0')}:30`,
+        eta: `2026-12-30 ${String(9 + idx * 2).padStart(2, '0')}:30`,
         status: 'Pending',
         gpsVerified: false,
         ePodSigned: false,
@@ -266,7 +296,28 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
     }));
     setSelectedTripId(newTrip.id);
     setTab('live-map');
-    notify(`Dispatched ${newTrip.tripRef} across ${chosenSchools.length} school(s) — live route loaded on Google Maps.`);
+    notify(
+      `Dispatched ${newTrip.tripRef} (${optimized.estimatedRoadKm} km · Est. ₹${optimized.fuelCostInr} fuel) across ${optimized.orderedStops.length} optimized school stop(s).`
+    );
+  };
+
+  const handleAutoSuggestDispatch = () => {
+    const chosenSchools = SOLAR_SCHOOL_CATALOG.filter((s) => dispSchoolCodes.includes(s.schoolCode));
+    if (chosenSchools.length === 0) {
+      return notify('Select at least one school stop first so the optimizer can recommend a hub and truck.', 'err');
+    }
+    const rec = recommendOptimalDispatch(chosenSchools, state.vehicles, state.drivers, state.trips);
+    setDispWh(rec.warehouseHub.code);
+    setDispWeight(rec.estimatedPayloadKg);
+    if (rec.recommendedVehicle) setDispVeh(rec.recommendedVehicle.id);
+    if (rec.recommendedDriver) setDispDrv(rec.recommendedDriver.id);
+    if (rec.warnings.length > 0) {
+      notify(`Hub ${rec.warehouseHub.code} & ${rec.estimatedPayloadKg} kg payload calculated. ${rec.warnings[0]}`, 'err');
+    } else {
+      notify(
+        `Optimal dispatch suggested: ${rec.warehouseHub.code} · ${rec.recommendedVehicle?.regNo} · ${rec.recommendedDriver?.name} · ${rec.routePlan.estimatedRoadKm} km (${rec.routePlan.estimatedDriveMinutes} min).`
+      );
+    }
   };
 
   const handleAddFieldEmployee = (e: React.FormEvent) => {
@@ -298,6 +349,7 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
     { id: 'vehicles', label: '3. Vehicle Fleet Registry', icon: <Truck className="w-3.5 h-3.5" />, badge: state.vehicles.length },
     { id: 'dispatch', label: '4. Multi-Stop Dispatch', icon: <Route className="w-3.5 h-3.5" />, badge: state.trips.length },
     { id: 'employees', label: '5. Employees & Officers', icon: <UserCheck className="w-3.5 h-3.5" />, badge: roster.length },
+    { id: 'attendance', label: '6. Attendance & Claims', icon: <Clock className="w-3.5 h-3.5" /> },
   ];
 
   const totalPayloadTonnes = (state.vehicles.reduce((sum, v) => sum + v.maxLoadKg, 0) / 1000).toFixed(1);
@@ -508,6 +560,103 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
               </div>
 
               <LiveGoogleFleetMap trip={activeTrip} vehicle={activeVehicle} driver={activeDriver} />
+
+              {/* Authenticated Delivery ePOD Photo & Digital Signature Capture (E.28–E.31) */}
+              {activeTrip.stops.length > 0 && (() => {
+                const activeStop =
+                  activeTrip.stops.find((st) => st.id === selectedEpodStopId) || activeTrip.stops[0];
+                return (
+                  <div className="p-4 sm:p-5 rounded-[24px] lg-glass space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
+                      <div>
+                        <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-[#f6d48f]" />
+                          Delivery ePOD, Geo-Tagged Photo &amp; Headmaster Signature (E.28–E.31)
+                        </h2>
+                        <p className="text-[11px] text-[#cdc3b6]">
+                          Capture delivery photo proof with burned-in GPS coordinates and Headmaster touch signature — syncs directly to the Government Proof Dossier (GA-01).
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-white/8 border border-white/15 font-mono text-[10.5px] text-[#f6d48f]">
+                        {activeTrip.tripRef} · {activeTrip.stops.filter((s) => s.ePodSigned).length}/{activeTrip.stops.length} Signed
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#cdc3b6]">Select Delivery Stop:</span>
+                      {activeTrip.stops.map((st) => {
+                        const isPicked = st.id === activeStop.id;
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => setSelectedEpodStopId(st.id)}
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all ${
+                              isPicked
+                                ? 'lg-primary-btn'
+                                : 'bg-white/6 border border-white/15 text-[#dfd7ce] hover:bg-white/12'
+                            }`}
+                          >
+                            <span>{st.schoolName}</span>
+                            {st.ePodSigned && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                      <MediaProofUploader
+                        uploaderBadge="FL-01"
+                        uploaderName={activeDriver?.name || 'Fleet & Route Controller'}
+                        defaultCategory="delivery-epod"
+                        allowedCategories={['delivery-epod', 'equipment-qr']}
+                        schoolCode={activeStop.schoolCode}
+                        schoolName={activeStop.schoolName}
+                        tripRef={activeTrip.tripRef}
+                        includeSignature
+                        defaultSignerRole="School Headmaster / Store In-Charge"
+                        onUploaded={(item) => {
+                          setState((prev) => ({
+                            ...prev,
+                            trips: prev.trips.map((tr) =>
+                              tr.id !== activeTrip.id
+                                ? tr
+                                : {
+                                    ...tr,
+                                    stops: tr.stops.map((st) =>
+                                      st.id !== activeStop.id
+                                        ? st
+                                        : {
+                                            ...st,
+                                            ePodSigned: true,
+                                            gpsVerified: true,
+                                            status: 'Delivered',
+                                            deliveredQty: st.plannedQty,
+                                            repName: item.signerName || 'School Headmaster',
+                                          }
+                                    ),
+                                  }
+                            ),
+                          }));
+                          notify(
+                            `Authenticated ePOD (${item.checksum}) recorded for ${activeStop.schoolName} and shared to Gov Proof Dossier.`
+                          );
+                        }}
+                      />
+
+                      <ProofGalleryPanel
+                        roleBadge="FL-01"
+                        categoryFilter={['delivery-epod', 'equipment-qr']}
+                        title="Captured Delivery ePOD & Equipment Proofs"
+                        emptyMessage="No delivery ePOD proofs uploaded yet. Choose a school stop on the left, attach a delivery photo, capture the Headmaster's signature, and save."
+                        allowDelete
+                        columns={1}
+                        onSyncComplete={(n) => notify(`Synced ${n} queued offline ePOD proof(s).`)}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -558,10 +707,14 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
                           <tr key={d.id} className="hover:bg-white/4">
                             <td className="p-3">
                               <div className="font-bold text-white">{d.name}</div>
-                              <div className="font-mono text-[10px] text-[#cdc3b6]">{d.empId} · {d.phone}</div>
+                              <div className="font-mono text-[10px] text-[#cdc3b6]">
+                                {d.empId} · {maskPhoneNumber(d.phone, privacyCfg.maskPersonalPii)}
+                              </div>
                             </td>
                             <td className="p-3">
-                              <div className="font-mono text-[#efe8de]">{d.licenceNo}</div>
+                              <div className="font-mono text-[#efe8de]">
+                                {maskLicenseNumber(d.licenceNo, privacyCfg.maskPersonalPii)}
+                              </div>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span className="font-mono text-[10px] text-[#b8ae9f]">Exp: {d.licenceValidTill}</span>
                                 {(licCheck.expired || licCheck.expiringSoon) && (
@@ -814,136 +967,235 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
           )}
 
           {/* TAB 4: MULTI-STOP TRIP DISPATCH */}
-          {tab === 'dispatch' && (
-            <form onSubmit={handleCreateOptimizedTrip} className="p-5 rounded-[24px] lg-glass space-y-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Route className="w-4 h-4 text-[#f6d48f]" />
-                    Plan &amp; Dispatch Multi-School Solar Delivery Run
-                  </h2>
-                  <p className="text-[11px] text-[#cdc3b6]">
-                    Enforces payload capacity &amp; active driver/vehicle conflict guards, then auto-computes the best Google Maps route.
-                  </p>
-                </div>
-              </div>
+          {tab === 'dispatch' && (() => {
+            const chosenSchools = SOLAR_SCHOOL_CATALOG.filter((s) => dispSchoolCodes.includes(s.schoolCode));
+            const autoPayload = calculateEstimatedSolarPayloadKg(chosenSchools);
+            const selVehicle = state.vehicles.find((v) => v.id === dispVeh);
+            const selDriver = state.drivers.find((d) => d.id === dispDrv);
+            const compliancePreview =
+              selVehicle && selDriver
+                ? validateFleetDispatchCompliance(selVehicle, selDriver, dispWeight, state.trips)
+                : null;
+            const originHub = WAREHOUSE_HUBS[dispWh] || Object.values(WAREHOUSE_HUBS)[0];
+            const routePreview = optimizeStopSequence(originHub, chosenSchools, dispWeight);
 
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] text-[#cdc3b6]">Origin Warehouse Hub</label>
-                  <select
-                    value={dispWh}
-                    onChange={(e) => setDispWh(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
+            return (
+              <form onSubmit={handleCreateOptimizedTrip} className="p-5 rounded-[24px] lg-glass space-y-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                      <Route className="w-4 h-4 text-[#f6d48f]" />
+                      Plan &amp; Dispatch Multi-School Solar Delivery Run
+                    </h2>
+                    <p className="text-[11px] text-[#cdc3b6]">
+                      Enforces licence/insurance/permit expiry gates, payload caps &amp; conflict guards, then computes the shortest 2-opt multi-stop route.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAutoSuggestDispatch}
+                    className="px-3.5 py-2 rounded-full bg-[#f3cd82]/18 hover:bg-[#f3cd82]/28 border border-[#f6d48f]/45 text-[#fff1d0] font-bold text-[11px] inline-flex items-center gap-1.5 transition-colors"
                   >
-                    {Object.values(WAREHOUSE_HUBS).map((wh) => (
-                      <option key={wh.code} value={wh.code}>{wh.code} — {wh.district}</option>
-                    ))}
-                  </select>
+                    <Navigation className="w-3.5 h-3.5 text-[#f6d48f]" />
+                    <span>Auto-Suggest Best Hub, Truck, Driver &amp; Route</span>
+                  </button>
                 </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] text-[#cdc3b6]">Assign Vehicle</label>
-                  <select
-                    value={dispVeh}
-                    onChange={(e) => setDispVeh(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
-                  >
-                    {state.vehicles.map((v) => (
-                      <option key={v.id} value={v.id}>{v.regNo} ({v.maxLoadKg} kg · {v.status})</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] text-[#cdc3b6]">Assign Driver</label>
-                  <select
-                    value={dispDrv}
-                    onChange={(e) => setDispDrv(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
-                  >
-                    {state.drivers.map((d) => (
-                      <option key={d.id} value={d.id}>{d.name} ({d.status})</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] text-[#cdc3b6]">Payload Weight (kg)</label>
-                  <input
-                    type="number"
-                    value={dispWeight}
-                    onChange={(e) => setDispWeight(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white font-mono"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[11px] text-[#cdc3b6]">Dispatch Priority</label>
-                  <select
-                    value={dispPrio}
-                    onChange={(e) => setDispPrio(e.target.value as DispatchPriority)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
-                  >
-                    <option value="Critical">Critical</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Normal">Normal</option>
-                  </select>
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#f6d48f]">
-                  Select Government School Delivery Stops ({dispSchoolCodes.length} selected)
+                {/* Live Compliance Gate & Route Intelligence Preview */}
+                {compliancePreview && (
+                  <div
+                    className={`p-3.5 rounded-2xl border space-y-2 ${
+                      compliancePreview.allowed
+                        ? 'bg-emerald-500/10 border-emerald-400/35'
+                        : 'bg-rose-500/12 border-rose-400/40'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold flex items-center gap-1.5 text-xs">
+                        {compliancePreview.allowed ? (
+                          <span className="text-emerald-300 inline-flex items-center gap-1.5">
+                            <CheckCircle2 className="w-4 h-4" />
+                            Dispatch Compliance Passed ({compliancePreview.utilizationPct}% truck load)
+                          </span>
+                        ) : (
+                          <span className="text-rose-300 inline-flex items-center gap-1.5">
+                            <AlertTriangle className="w-4 h-4" />
+                            Dispatch Blocked ({compliancePreview.blockers.length} Compliance / Conflict Issue{compliancePreview.blockers.length === 1 ? '' : 's'})
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-mono text-[11px] text-[#f6d48f]">
+                        Calc Solar Load: {autoPayload.toLocaleString('en-IN')} kg · Est. Route: {routePreview.estimatedRoadKm} km · {routePreview.estimatedDriveMinutes} min · ₹{routePreview.fuelCostInr.toLocaleString('en-IN')} fuel
+                      </div>
+                    </div>
+
+                    {compliancePreview.blockers.length > 0 && (
+                      <ul className="list-disc pl-5 text-[11px] text-rose-200 space-y-0.5">
+                        {compliancePreview.blockers.map((b) => (
+                          <li key={b}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {compliancePreview.warnings.length > 0 && (
+                      <div className="text-[11px] text-amber-200">
+                        Heads-up: {compliancePreview.warnings.join(' · ')}
+                      </div>
+                    )}
+
+                    {routePreview.orderedStops.length > 0 && (
+                      <div className="text-[11px] text-[#efe8de] pt-1 border-t border-white/10">
+                        <span className="text-[#f6d48f] font-bold">Optimized Stop Order: </span>
+                        {originHub.code} →{' '}
+                        {routePreview.orderedStops.map((s, i) => `#${i + 1} ${s.schoolName}`).join(' → ')}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-[#cdc3b6]">Origin Warehouse Hub</label>
+                    <select
+                      aria-label="Origin Warehouse Hub"
+                      value={dispWh}
+                      onChange={(e) => setDispWh(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
+                    >
+                      {Object.values(WAREHOUSE_HUBS).map((wh) => (
+                        <option key={wh.code} value={wh.code}>{wh.code} — {wh.district}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-[#cdc3b6]">Assign Vehicle</label>
+                    <select
+                      aria-label="Assign Vehicle"
+                      value={dispVeh}
+                      onChange={(e) => setDispVeh(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
+                    >
+                      {state.vehicles.map((v) => (
+                        <option key={v.id} value={v.id}>{v.regNo} ({v.maxLoadKg} kg · {v.status})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-[#cdc3b6]">Assign Driver</label>
+                    <select
+                      aria-label="Assign Driver"
+                      value={dispDrv}
+                      onChange={(e) => setDispDrv(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
+                    >
+                      {state.drivers.map((d) => (
+                        <option key={d.id} value={d.id}>{d.name} ({d.status})</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-[#cdc3b6] flex items-center justify-between">
+                      <span>Payload Weight (kg)</span>
+                      {autoPayload > 0 && dispWeight !== autoPayload && (
+                        <button
+                          type="button"
+                          onClick={() => setDispWeight(autoPayload)}
+                          className="text-[10px] text-[#f6d48f] underline"
+                        >
+                          Use {autoPayload} kg
+                        </button>
+                      )}
+                    </label>
+                    <input
+                      aria-label="Payload Weight (kg)"
+                      type="number"
+                      value={dispWeight}
+                      onChange={(e) => setDispWeight(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white font-mono"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-[#cdc3b6]">Dispatch Priority</label>
+                    <select
+                      aria-label="Dispatch Priority"
+                      value={dispPrio}
+                      onChange={(e) => setDispPrio(e.target.value as DispatchPriority)}
+                      className="w-full px-3 py-2 rounded-xl bg-[#14110f] border border-white/20 text-white"
+                    >
+                      <option value="Critical">Critical</option>
+                      <option value="High">High</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Normal">Normal</option>
+                    </select>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {SOLAR_SCHOOL_CATALOG.map((school) => {
-                    const checked = dispSchoolCodes.includes(school.schoolCode);
-                    return (
-                      <label
-                        key={school.schoolCode}
-                        className={`p-3 rounded-xl border cursor-pointer flex items-start gap-2.5 transition-all ${
-                          checked
-                            ? 'bg-[#f6d48f]/14 border-[#f6d48f]/50 text-white'
-                            : 'bg-black/25 border-white/12 text-[#dfd7ce] hover:border-white/25'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            setDispSchoolCodes((prev) =>
-                              prev.includes(school.schoolCode)
-                                ? prev.filter((c) => c !== school.schoolCode)
-                                : [...prev, school.schoolCode]
-                            )
-                          }
-                          className="mt-0.5 accent-[#f6d48f]"
-                        />
-                        <div className="min-w-0">
-                          <div className="font-bold truncate">{school.schoolName}</div>
-                          <div className="text-[10px] text-[#cdc3b6] truncate">
-                            {school.district} · {school.capacityKw} kWp · {school.defaultQty} Panels
+
+                <div className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#f6d48f]">
+                    Select Government School Delivery Stops ({dispSchoolCodes.length} selected · Est. {autoPayload.toLocaleString('en-IN')} kg)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {SOLAR_SCHOOL_CATALOG.map((school) => {
+                      const checked = dispSchoolCodes.includes(school.schoolCode);
+                      return (
+                        <label
+                          key={school.schoolCode}
+                          className={`p-3 rounded-xl border cursor-pointer flex items-start gap-2.5 transition-all ${
+                            checked
+                              ? 'bg-[#f6d48f]/14 border-[#f6d48f]/50 text-white'
+                              : 'bg-black/25 border-white/12 text-[#dfd7ce] hover:border-white/25'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setDispSchoolCodes((prev) =>
+                                prev.includes(school.schoolCode)
+                                  ? prev.filter((c) => c !== school.schoolCode)
+                                  : [...prev, school.schoolCode]
+                              )
+                            }
+                            className="mt-0.5 accent-[#f6d48f]"
+                          />
+                          <div className="min-w-0">
+                            <div className="font-bold truncate">{school.schoolName}</div>
+                            <div className="text-[10px] text-[#cdc3b6] truncate">
+                              {school.district} · {school.capacityKw} kWp · {school.defaultQty} Panels
+                            </div>
                           </div>
-                        </div>
-                      </label>
-                    );
-                  })}
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
-                <div className="text-[11px] text-[#cdc3b6] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#f6d48f]" />
-                  <span>Google Maps Routes API will automatically order stops for shortest drive time.</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                  <div className="text-[11px] text-[#cdc3b6] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#f6d48f]" />
+                    <span>Stops are sequenced automatically via 2-opt shortest-path optimization before launching Google Maps.</span>
+                  </div>
+                  <button type="submit" className="px-5 py-2.5 rounded-full lg-primary-btn font-bold text-xs">
+                    Validate, Dispatch &amp; Open Best Route
+                  </button>
                 </div>
-                <button type="submit" className="px-5 py-2.5 rounded-full lg-primary-btn font-bold text-xs">
-                  Validate, Dispatch &amp; Open Best Route
-                </button>
-              </div>
-            </form>
-          )}
+              </form>
+            );
+          })()}
 
           {/* TAB 5: EMPLOYEE & OFFICER FIELD ROSTER */}
           {tab === 'employees' && (
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div className="space-y-4">
+              <MultiAreaSurveyPlanner
+                roster={roster}
+                onApplyRoster={(nextRoster, summary) => {
+                  setRoster(nextRoster);
+                  notify(
+                    `Multi-area survey plan applied: ${summary.assignedSchoolsCount} schools clustered across ${summary.selectedAreas.length} districts (${summary.totalFieldKm} km total).`
+                  );
+                }}
+              />
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
               <div className="xl:col-span-2 rounded-[24px] lg-glass overflow-hidden">
                 <div className="p-4 border-b border-white/12 flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -986,7 +1238,7 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
                           </span>
                         </div>
                         <div className="text-[11px] text-[#cdc3b6]">
-                          {officer.zone} · {officer.district} · {officer.phone}
+                          {officer.zone} · {officer.district} · {maskPhoneNumber(officer.phone, privacyCfg.maskPersonalPii)}
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-0.5">
                           {officer.assignedSchools.length === 0 ? (
@@ -1021,8 +1273,25 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
                           type="button"
                           onClick={() => {
                             const chosen = assignSchoolPick[officer.id] || SOLAR_SCHOOL_CATALOG[0].schoolName;
+                            const schoolObj = SOLAR_SCHOOL_CATALOG.find((s) => s.schoolName === chosen);
+                            const check = validateSurveyEmployeeAssignment(
+                              officer,
+                              schoolObj,
+                              roster,
+                              SOLAR_SCHOOL_CATALOG
+                            );
+                            if (!check.allowed) {
+                              notify(check.blockers[0], 'err');
+                              return;
+                            }
                             setRoster((prev) => assignOfficerToSchool(prev, officer.id, chosen));
-                            notify(`Assigned ${officer.name} to ${chosen}.`);
+                            if (check.warnings.length > 0) {
+                              notify(`Assigned ${officer.name} to ${chosen}. Advisory: ${check.warnings[0]}`);
+                            } else {
+                              notify(
+                                `Assigned ${officer.name} to ${chosen} (${check.estimatedTravelKm} km travel · ${check.projectedShiftHours}h projected shift).`
+                              );
+                            }
                           }}
                           className="px-3 py-1.5 rounded-full lg-primary-btn font-bold text-[11px]"
                         >
@@ -1103,7 +1372,13 @@ export const FleetRoutePortal: React.FC<Props> = ({ onBackToHub, onSignOut }) =>
                   Add Officer to Roster
                 </button>
               </form>
+              </div>
             </div>
+          )}
+
+          {/* TAB 6: GPS ATTENDANCE & FIELD EXPENSE CLAIMS (PACKAGE K) */}
+          {tab === 'attendance' && (
+            <FieldAttendanceExpensesView roster={roster} onNotify={notify} />
           )}
         </div>
       </div>
