@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, Check, ChevronDown, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { PORTAL_ACCOUNTS, PortalUserAccount, authenticatePortalUser } from './portalAuth';
+import { HinataLogo } from '../components/HinataLogo';
 
 export const HERO_PLATE_URL =
   'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e781b542-a83d-4cf2-a66a-44085485865d.jpg';
@@ -24,45 +25,6 @@ const PITCH_SLIDES = [
     sub: 'Real-time commissioning verification, duplicate-bill protection, and immutable audit trails synchronized across all portals.',
   },
 ];
-
-export const WaveLogoMark: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
-  <span
-    className={`inline-flex items-center justify-center rounded-xl bg-[#0e0c0a] border border-[#f6d48f]/35 shadow-[0_6px_18px_rgba(0,0,0,0.45)] shrink-0 ${className}`}
-  >
-    <svg viewBox="0 0 36 36" className="w-[68%] h-[68%]" aria-hidden="true">
-      <defs>
-        <linearGradient id="omniGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fff5dc" />
-          <stop offset="52%" stopColor="#f6d48f" />
-          <stop offset="100%" stopColor="#e39a4b" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M6 12.5 C10 8.5, 14 16.5, 18 12.5 C22 8.5, 26 16.5, 30 12.5"
-        fill="none"
-        stroke="url(#omniGoldGrad)"
-        strokeWidth="3.1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6 19 C10 15, 14 23, 18 19 C22 15, 26 23, 30 19"
-        fill="none"
-        stroke="url(#omniGoldGrad)"
-        strokeWidth="3.1"
-        strokeLinecap="round"
-        opacity="0.88"
-      />
-      <path
-        d="M6 25.5 C10 21.5, 14 29.5, 18 25.5 C22 21.5, 26 29.5, 30 25.5"
-        fill="none"
-        stroke="url(#omniGoldGrad)"
-        strokeWidth="3.1"
-        strokeLinecap="round"
-        opacity="0.65"
-      />
-    </svg>
-  </span>
-);
 
 interface Props {
   onAuthenticated: (user: PortalUserAccount) => void;
@@ -141,10 +103,7 @@ export const UnifiedLoginGate: React.FC<Props> = ({ onAuthenticated }) => {
           style={{ animationDelay: '0.06s' }}
         >
           <div className="flex items-center gap-3">
-            <WaveLogoMark className="w-10 h-10 sm:w-11 sm:h-11" />
-            <span className="font-display font-bold text-2xl sm:text-[28px] tracking-[-0.03em] text-white">
-              OmniCenter
-            </span>
+            <HinataLogo size="md" showTagline />
           </div>
           <button
             type="button"

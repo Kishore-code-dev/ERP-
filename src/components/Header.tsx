@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Portal, UserRole, ApprovalItem } from '../types/portal';
 import { PortalUserAccount } from '../auth/portalAuth';
-import { WaveLogoMark } from '../auth/UnifiedLoginGate';
+import { HinataLogo } from './HinataLogo';
 import { PrivacyScopeModal } from '../privacy/PrivacyScopeModal';
 import type { PortalRoleBadge } from '../privacy/dataPrivacyPolicy';
 
@@ -91,10 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="OmniCenter Home"
               title="Return to Master Centerline Hub"
             >
-              <WaveLogoMark className="w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform" />
-              <span className="font-display font-bold text-[15px] sm:text-lg tracking-tight text-white">
-                OmniCenter
-              </span>
+              <HinataLogo size="md" />
             </button>
 
             <div className="h-5 w-px bg-white/22 hidden md:block shrink-0" />

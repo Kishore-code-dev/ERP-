@@ -1,6 +1,6 @@
 {
-  "name": "OmniCenter Enterprise Portal Suite",
-  "description": "Centralized enterprise business management platform with modular multi-portal architecture, role-based workflows, and unified operations.",
+  "name": "Hinata — Smarter Solar. Brighter Tomorrow.",
+  "description": "Hinata enterprise solar operations platform for government school planting, multi-area survey management, smart fleet dispatch, and live plant telemetry.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
