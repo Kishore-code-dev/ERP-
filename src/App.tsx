@@ -103,6 +103,7 @@ export default function App() {
 
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(INITIAL_AUDIT_LOGS);
   const [currentRole, setCurrentRole] = useState<UserRole>(INITIAL_ROLES[0]);
+  const [language, setLanguage] = useState<'en' | 'ta' | 'hi'>('en');
 
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isSwitcherModalOpen, setIsSwitcherModalOpen] = useState(false);
@@ -260,6 +261,8 @@ export default function App() {
           authUser={authUser}
           onSignOut={handleSignOut}
           canManagePortals={canManagePortals}
+          language={language}
+          onLanguageChange={setLanguage}
         />
       </Suspense>
 
